@@ -10,7 +10,11 @@
   color: inherit;
   text-decoration: none;
 
-  &:hover { border-color: $color-primary; }
+  &:hover {
+    border-color: $color-primary;
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 .bank, .meta { color: $color-text-muted; font-size: $font-sm; }
