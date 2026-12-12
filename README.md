@@ -15,12 +15,13 @@ The goal is **clear, maintainable code over feature count**: a new team member s
 | **Accounts:** list of accounts with current balances (IBANs masked) | Done |
 | **Transactions:** search, filter and sort, with state kept in the URL so views survive reloads and can be shared | Done |
 | **Transaction detail:** full information for a single transaction | Planned |
-| **Pay by bank:** payment form, then a consent step that shows the amount, recipient and account before the user confirms. Started from an account page (`/payments/new?from=…`); a retried confirmation can't pay twice | Done |
+| **Pay by bank:** payment form, then a consent step that shows the amount, recipient and account before the user confirms. Started from an account page (`/payments/new?from=…`), with a link back to that account; a retried confirmation can't pay twice | Done |
 
 Across every view:
 
 - Loading, empty and error states, with a retry on error.
 - Keyboard accessible with a visible focus style, mobile-first, WCAG AA contrast.
+- One consistent look: solid blue buttons for the main action, outlined for the secondary one, and the same field style in every form.
 - Error messages in plain language; status codes and server error codes are never shown.
 
 ## Tech stack
@@ -72,7 +73,7 @@ src/
   components/       # shared presentational UI (empty until a second feature needs it)
   hooks/            # shared hooks (useDebounce)
   lib/              # pure helpers (money formatting and parsing, IBAN masking)
-  styles/           # Sass tokens and global styles
+  styles/           # Sass tokens, mixins and global styles
   mocks/            # MSW handlers, fixture data and a writable mock db
   App.tsx           # routes
   main.tsx          # providers: TanStack Query, router, MSW in development
@@ -92,6 +93,7 @@ Code is organised by feature. Something moves to `components/`, `hooks/` or `lib
 - **Sensitive data shown sparingly.** IBANs show only their last 4 characters.
 - **Safe payments.** Each payment gets an idempotency key when the user reaches the review step, sent as an `Idempotency-Key` header. Retrying a failed confirmation reuses the key, so the server returns the original payment instead of charging twice; editing the details creates a new key. Buttons are disabled while the request is in flight.
 - **Accessible forms.** Errors appear on submit, are linked to their fields (`aria-describedby`, `aria-invalid`), and focus moves to the first invalid field. After a payment, focus moves to the result so screen readers announce it.
+- **Shared styles from tokens and mixins.** Colours, spacing and breakpoints live in `styles/_tokens.scss`. Repeated patterns (fields, primary and secondary buttons, back links) are Sass mixins in `styles/_mixins.scss`, so a component applies one with a single `@include` and links that act as buttons look the same as real buttons. Plain `<button>` and `<a>` elements get a base style globally; layouts are mobile-first, e.g. the transaction filters stack on phones and sit in three columns from tablet width.
 - **Mocked network.** MSW serves fixture data in development and tests. Payments change a copy of that data (balances and transactions), which tests reset after each run. The repository contains no real credentials or personal data.
 
 ## Contributing
