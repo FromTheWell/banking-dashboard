@@ -1,0 +1,42 @@
+@use '../../styles/_tokens' as *;
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: $space-2 $space-3;
+    text-align: left;
+    border-bottom: 1px solid $color-border;
+  }
+
+  th {
+    font-size: $font-sm;
+    color: $color-text-muted;
+    font-weight: 600;
+  }
+
+  // Dim the table while new results load (keepPreviousData).
+  &[aria-busy='true'] {
+    opacity: 0.6;
+    transition: opacity 150ms;
+  }
+}
+
+.amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums; // digits line up in the column
+  white-space: nowrap;
+}
+
+.incoming { color: $color-success; }
+.outgoing { color: inherit; }
+
+// Small screens: hide the category column to keep the table readable.
+@media (max-width: $bp-md) {
+  .table th:nth-child(3),
+  .table td:nth-child(3) {
+    display: none;
+  }
+}
