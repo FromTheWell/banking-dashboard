@@ -1,50 +1,45 @@
-export type AccountType = 'checking' | 'savings' | 'credit';
+import type { Account } from '../api/schemas';
 
-export interface Account {
-  id: string;
-  bank: string;
-  name: string;
-  type: AccountType;
-  iban: string;
-  balance: number;
-  currency: 'EUR' | 'USD';
-}
-
+// Fictional banks and placeholder IBANs: no real data in mocks.
 export const accounts: Account[] = [
   {
     id: 'acc-001',
-    bank: 'Banco Aurora',
-    name: 'Cuenta Nómina',
+    bankName: 'Aurelian Bank',
+    name: 'Current Account',
     type: 'checking',
     iban: 'ES91 0000 0000 0000 0000 1234',
-    balance: 3245.67,
-    currency: 'EUR',
+    balance: { minorUnits: 324567, currency: 'EUR' },
   },
   {
     id: 'acc-002',
-    bank: 'Banco Aurora',
-    name: 'Cuenta Ahorro',
+    bankName: 'Aurelian Bank',
+    name: 'Savings Account',
     type: 'savings',
     iban: 'ES12 0000 0000 0000 0000 5678',
-    balance: 12890.0,
-    currency: 'EUR',
+    balance: { minorUnits: 1289000, currency: 'EUR' },
   },
   {
     id: 'acc-003',
-    bank: 'Caja Horizonte',
-    name: 'Tarjeta Oro',
+    bankName: 'Larkspur Bank',
+    name: 'Gold Card',
     type: 'credit',
     iban: 'ES45 0000 0000 0000 0000 9012',
-    balance: -432.15,
-    currency: 'EUR',
+    balance: { minorUnits: -43215, currency: 'EUR' },
   },
   {
     id: 'acc-004',
-    bank: 'Nébula Bank',
-    name: 'Cuenta en Dólares',
+    bankName: 'Nebula Bank',
+    name: 'Dollar Account',
     type: 'checking',
     iban: 'ES78 0000 0000 0000 0000 3456',
-    balance: 1520.4,
-    currency: 'USD',
+    balance: { minorUnits: 152040, currency: 'USD' },
+  },
+  {
+    id: 'acc-005',
+    bankName: 'Kestrel Bank',
+    name: 'Sterling Account',
+    type: 'checking',
+    iban: 'GB29 KEST 0000 0000 0078 90',
+    balance: { minorUnits: 231055, currency: 'GBP' },
   },
 ];
