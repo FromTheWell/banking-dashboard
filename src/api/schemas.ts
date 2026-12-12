@@ -26,3 +26,19 @@ export type Currency = z.infer<typeof CurrencySchema>;
 export type Money = z.infer<typeof MoneySchema>;
 export type AccountType = z.infer<typeof AccountTypeSchema>;
 export type Account = z.infer<typeof AccountSchema>;
+
+export const CategorySchema = z.enum(['groceries', 'transport', 'bills', 'salary', 'shopping', 'other']);
+
+export const TransactionSchema = z.object({
+  id: z.string().min(1),
+  accountId: z.string().min(1),
+  date: z.iso.datetime(),        // ISO 8601, e.g. "2026-12-01T10:30:00Z"
+  description: z.string().min(1),
+  category: CategorySchema,
+  amount: MoneySchema,           // negative minorUnits = outgoing
+});
+
+export const TransactionsSchema = z.array(TransactionSchema);
+
+export type Category = z.infer<typeof CategorySchema>;
+export type Transaction = z.infer<typeof TransactionSchema>;

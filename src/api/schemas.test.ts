@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { accounts } from '../mocks/data';
-import { AccountsSchema, MoneySchema } from './schemas';
+import { accounts, transactions } from '../mocks/data';
+import { AccountsSchema, MoneySchema, TransactionSchema, TransactionsSchema } from './schemas';
 
 describe('AccountsSchema', () => {
   it('accepts the mock accounts', () => {
@@ -25,5 +25,25 @@ describe('MoneySchema', () => {
 
   it('rejects unsupported currencies', () => {
     expect(MoneySchema.safeParse({ minorUnits: 100, currency: 'JPY' }).success).toBe(false);
+  });
+});
+
+describe('TransactionSchema', () => {
+  const valid = transactions[0];
+
+  it('accepts the mock transactions', () => {
+    expect(TransactionsSchema.safeParse(transactions).success).toBe(true);
+  });
+
+  it('rejects a date that is not ISO 8601', () => {
+    expect(TransactionSchema.safeParse({ ...valid, date: '01/12/2026' }).success).toBe(false);
+  });
+
+  it('rejects an unknown category', () => {
+    expect(TransactionSchema.safeParse({ ...valid, category: 'travel' }).success).toBe(false);
+  });
+
+  it('rejects an empty description', () => {
+    expect(TransactionSchema.safeParse({ ...valid, description: '' }).success).toBe(false);
   });
 });
