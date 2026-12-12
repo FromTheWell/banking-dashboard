@@ -2,11 +2,11 @@
 
 A React + TypeScript single-page app for viewing bank accounts and starting payments.
 
-Users can see their accounts and balances, search and filter transactions, open a transaction's details, and start a "pay by bank" payment with a consent step. All data comes from a mocked REST API, so the app runs without any real bank connection.
+Users can see their accounts and balances, search and filter transactions, and make a "pay by bank" payment with a review and consent step. Transaction detail is next. All data comes from a mocked REST API, so the app runs without any real bank connection.
 
 The goal is **clear, maintainable code over feature count**: a new team member should be able to understand any file quickly.
 
-> **Status:** in progress. Accounts and transactions are built and tested. Transaction detail and pay by bank are next.
+> **Status:** in progress. Accounts, transactions and pay by bank are built and tested. Transaction detail is next.
 
 ## Features
 
@@ -15,12 +15,13 @@ The goal is **clear, maintainable code over feature count**: a new team member s
 | **Accounts:** list of accounts with current balances (IBANs masked) | Done |
 | **Transactions:** search, filter and sort, with state kept in the URL so views survive reloads and can be shared | Done |
 | **Transaction detail:** full information for a single transaction | Planned |
-| **Pay by bank:** payment form, then a consent step that shows the amount, recipient and account before the user confirms | Planned |
+| **Pay by bank:** payment form, then a consent step that shows the amount, recipient and account before the user confirms. Started from an account page (`/payments/new?from=…`); a retried confirmation can't pay twice | Done |
 
 Across every view:
 
 - Loading, empty and error states, with a retry on error.
 - Keyboard accessible with a visible focus style, mobile-first, WCAG AA contrast.
+- Error messages in plain language; status codes and server error codes are never shown.
 
 ## Tech stack
 
@@ -67,12 +68,12 @@ src/
   features/
     accounts/       # components, hooks and tests for accounts
     transactions/   # list, filters (detail planned)
-    payments/       # payment form and consent step (planned)
+    payments/       # payment form, review and consent, result
   components/       # shared presentational UI (empty until a second feature needs it)
   hooks/            # shared hooks (useDebounce)
-  lib/              # pure helpers (money formatting, IBAN masking)
+  lib/              # pure helpers (money formatting and parsing, IBAN masking)
   styles/           # Sass tokens and global styles
-  mocks/            # MSW handlers and fixture data
+  mocks/            # MSW handlers, fixture data and a writable mock db
   App.tsx           # routes
   main.tsx          # providers: TanStack Query, router, MSW in development
   setupTests.ts     # jest-dom matchers and the MSW server for Vitest
@@ -83,14 +84,15 @@ Code is organised by feature. Something moves to `components/`, `hooks/` or `lib
 
 ## Key design decisions
 
-- **Money as integers.** Amounts are stored in minor units (pence, cents) with a currency code and formatted only for display with `Intl.NumberFormat`. No float arithmetic on money.
-- **Validated API boundary.** Every response is parsed with Zod; TypeScript types are inferred from the schemas so they cannot drift apart.
+- **Money as integers.** Amounts are stored in minor units (pence, cents) with a currency code and formatted only for display with `Intl.NumberFormat`. Typed amounts such as `12,50` are converted to minor units by splitting the string, not with `parseFloat`. No float arithmetic on money.
+- **Validated API boundary.** Every response is parsed with Zod; TypeScript types are inferred from the schemas so they cannot drift apart. The payment form is validated with Zod too, which also normalises the IBAN and converts the amount.
 - **State in the right place.** Server data in TanStack Query, filters in URL search params, local UI state in `useState`, derived values computed during render.
 - **Debounced search.** The search box updates the URL on every keystroke, but the request waits 300 ms after the last keystroke. Previous results stay visible (marked `aria-busy`) while new ones load.
-- **Smart retries.** Network failures and server errors (5xx) are retried up to 3 times. Client errors (4xx) are not, so an unknown account shows "Account not found" straight away.
+- **Smart retries and caching.** Network failures and server errors (5xx) are retried up to 3 times. Client errors (4xx) are not, so an unknown account shows "Account not found" straight away. Data is reused for 30 seconds when moving between pages; after a payment, the balance and transactions are refetched.
 - **Sensitive data shown sparingly.** IBANs show only their last 4 characters.
-- **Safe payments (planned).** The submit button will be disabled while a request is in flight, and each payment will carry an idempotency key.
-- **Mocked network.** MSW serves fixture data in development and tests. The repository contains no real credentials or personal data.
+- **Safe payments.** Each payment gets an idempotency key when the user reaches the review step, sent as an `Idempotency-Key` header. Retrying a failed confirmation reuses the key, so the server returns the original payment instead of charging twice; editing the details creates a new key. Buttons are disabled while the request is in flight.
+- **Accessible forms.** Errors appear on submit, are linked to their fields (`aria-describedby`, `aria-invalid`), and focus moves to the first invalid field. After a payment, focus moves to the result so screen readers announce it.
+- **Mocked network.** MSW serves fixture data in development and tests. Payments change a copy of that data (balances and transactions), which tests reset after each run. The repository contains no real credentials or personal data.
 
 ## Contributing
 
