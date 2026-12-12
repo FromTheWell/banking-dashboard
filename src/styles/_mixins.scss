@@ -56,3 +56,11 @@
   }
 }
 
+// Small "← Back to …" link above a page title.
+@mixin back-link {
+  display: inline-block;
+  font-size: $font-sm;
+  color: $color-text-muted;
+
+  &:hover { color: $color-primary; }
+}

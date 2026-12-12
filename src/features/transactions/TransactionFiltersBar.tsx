@@ -1,5 +1,6 @@
 import { CategorySchema } from '../../api/schemas';
 import type { SortOption, TransactionFilters } from '../../api/transactions';
+import styles from './TransactionFiltersBar.module.scss';
 
 const SORT_LABELS: Record<SortOption, string> = {
   date_desc: 'Newest first',
@@ -15,7 +16,7 @@ type Props = {
 
 export function TransactionFiltersBar({ filters, onChange }: Props) {
   return (
-    <form role="search" onSubmit={(e) => e.preventDefault()}>
+    <form role="search" className={styles.filters} onSubmit={(e) => e.preventDefault()}>
       <label htmlFor="txn-search">Search</label>
       <input
         id="txn-search"

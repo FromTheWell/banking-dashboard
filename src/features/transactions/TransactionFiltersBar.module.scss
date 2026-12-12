@@ -1,0 +1,31 @@
+@use '../../styles/_tokens' as *;
+@use '../../styles/mixins' as *;
+
+// Phones: label above each control, one filter per row.
+// Tablet and up: three columns, labels on the first row and controls below.
+.filters {
+  display: grid;
+  gap: $space-1 $space-4;
+  margin-bottom: $space-6;
+  padding: $space-4;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+
+  label { font-weight: 600; }
+
+  input,
+  select { @include field-control; }
+
+  // Space between one filter and the next label when stacked.
+  input + label,
+  select + label { margin-top: $space-3; }
+
+  @media (min-width: $bp-md) {
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+
+    input + label,
+    select + label { margin-top: 0; }
+  }
+}

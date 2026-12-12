@@ -6,6 +6,7 @@ import { TransactionFiltersBar } from './TransactionFiltersBar';
 import { TransactionTable } from './TransactionTable';
 import { useTransactionFilters } from './useTransactionFilters';
 import { useTransactions } from './useTransactions';
+import styles from './TransactionsPage.module.scss';
 
 export function TransactionsPage() {
   const { accountId = '' } = useParams();
@@ -29,9 +30,13 @@ export function TransactionsPage() {
 
   return (
     <main>
-      <Link to="/">← Back to accounts</Link>
-      <h1>{account ? account.name : 'Transactions'}</h1>
-      <Link to={`/payments/new?from=${encodeURIComponent(accountId)}`}>Make a payment</Link>
+      <Link to="/" className={styles.back}>← Back to accounts</Link>
+      <div className={styles.header}>
+        <h1>{account ? account.name : 'Transactions'}</h1>
+        <Link to={`/payments/new?from=${encodeURIComponent(accountId)}`} className={styles.action}>
+          Make a payment
+        </Link>
+      </div>
 
       <TransactionFiltersBar filters={filters} onChange={setFilter} />
 
