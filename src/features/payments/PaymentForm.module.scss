@@ -1,0 +1,30 @@
+@use '../../styles/tokens' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  max-width: 480px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+
+  input,
+  select {
+    padding: $space-2 $space-3;
+    font: inherit;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+  }
+
+  [aria-invalid='true'] { border-color: $color-danger; }
+}
+
+.error {
+  margin: 0;
+  color: $color-danger;
+  font-size: $font-sm;
+}

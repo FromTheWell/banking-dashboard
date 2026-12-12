@@ -31,6 +31,7 @@ export function TransactionsPage() {
     <main>
       <Link to="/">← Back to accounts</Link>
       <h1>{account ? account.name : 'Transactions'}</h1>
+      <Link to={`/payments/new?from=${encodeURIComponent(accountId)}`}>Make a payment</Link>
 
       <TransactionFiltersBar filters={filters} onChange={setFilter} />
 

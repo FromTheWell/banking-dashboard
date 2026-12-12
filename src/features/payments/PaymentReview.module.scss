@@ -1,0 +1,29 @@
+@use '../../styles/tokens' as *;
+
+.summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: $space-2 $space-4;
+  max-width: 480px;
+
+  dt { color: $color-text-muted; }
+  dd { margin: 0; }
+}
+
+.amount {
+  font-size: $font-xl;
+  font-weight: 600;
+}
+
+.consent {
+  max-width: 480px;
+  color: $color-text-muted;
+  font-size: $font-sm;
+}
+
+.error { color: $color-danger; }
+
+.actions {
+  display: flex;
+  gap: $space-3;
+}

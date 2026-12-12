@@ -42,3 +42,19 @@ export const TransactionsSchema = z.array(TransactionSchema);
 
 export type Category = z.infer<typeof CategorySchema>;
 export type Transaction = z.infer<typeof TransactionSchema>;
+
+export const PaymentSchema = z.object({
+  id: z.string().min(1),
+  status: z.enum(['completed']),
+  createdAt: z.iso.datetime(),
+});
+
+export type Payment = z.infer<typeof PaymentSchema>;
+
+export type PaymentRequest = {
+  fromAccountId: string;
+  payeeName: string;
+  payeeIban: string;
+  amount: Money;
+  reference: string;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMoney } from './money';
+import { formatMoney, parseAmountToMinor } from './money';
 
 describe('formatMoney', () => {
   it('formats minor units as a currency amount', () => {
@@ -26,5 +26,20 @@ describe('formatMoney', () => {
 
   it('respects the locale argument', () => {
     expect(formatMoney({ minorUnits: 1234567, currency: 'EUR' }, 'de-DE')).toMatch(/^12\.345,67\s€$/);
+  });
+});
+
+describe('parseAmountToMinor', () => {
+  it.each([
+    ['12', 1200],
+    ['12.5', 1250],
+    ['12,50', 1250],
+    ['0.01', 1],
+  ])('parses %s as %i', (input, expected) => {
+    expect(parseAmountToMinor(input)).toBe(expected);
+  });
+
+  it.each(['', 'abc', '12.345', '-5', '1e3'])('rejects %s', (input) => {
+    expect(parseAmountToMinor(input)).toBeNull();
   });
 });

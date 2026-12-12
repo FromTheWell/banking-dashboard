@@ -1,14 +1,24 @@
 import { delay, http, HttpResponse } from 'msw';
 import { accounts, transactions } from './data';
+import type { Payment, PaymentRequest } from '../api/schemas';
 import { SORT_OPTIONS, DEFAULT_SORT, type SortOption } from '../api/transactions';
+
 
 // Simulated network latency, skipped under Vitest so tests stay fast.
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 400;
 
+let db = structuredClone({ accounts, transactions });
+let processedPayments = new Map<string, Payment>();
+
+export function resetDb() {
+  db = structuredClone({ accounts, transactions });
+  processedPayments = new Map();
+}
+
 export const handlers = [
   http.get('/api/accounts', async () => {
     await delay(LATENCY_MS);
-    return HttpResponse.json(accounts);
+    return HttpResponse.json(db.accounts);
   }),
 
   http.get('/api/accounts/:accountId/transactions', async ({ params, request }) => {
@@ -16,7 +26,7 @@ export const handlers = [
 
     const { accountId } = params;
 
-    if (!accounts.some((a) => a.id === accountId)) {
+    if (!db.accounts.some((a) => a.id === accountId)) {
       return HttpResponse.json({ error: 'Account not found' }, { status: 404 });
     }
 
@@ -28,7 +38,7 @@ export const handlers = [
       ? (sortParam as SortOption)
       : DEFAULT_SORT;
 
-    let result = transactions.filter((t) => t.accountId === accountId);
+    let result = db.transactions.filter((t) => t.accountId === accountId);
     if (q) result = result.filter((t) => t.description.toLowerCase().includes(q));
     if (category) result = result.filter((t) => t.category === category);
 
@@ -43,4 +53,49 @@ export const handlers = [
 
     return HttpResponse.json(result);
   }),
+
+  http.post('/api/payments', async ({ request }) => {
+  await delay(LATENCY_MS);
+
+  const key = request.headers.get('Idempotency-Key');
+  if (!key) {
+    return HttpResponse.json({ code: 'missing_idempotency_key' }, { status: 400 });
+  }
+
+  // Same key = same payment: return the original result instead of charging twice.
+  const existing = processedPayments.get(key);
+  if (existing) return HttpResponse.json(existing);
+
+  const body = (await request.json()) as PaymentRequest;
+  const account = db.accounts.find((a) => a.id === body.fromAccountId);
+
+  if (!account) {
+    return HttpResponse.json({ code: 'account_not_found' }, { status: 404 });
+  }
+  if (account.balance.currency !== body.amount.currency) {
+    return HttpResponse.json({ code: 'currency_mismatch' }, { status: 422 });
+  }
+  if (account.type !== 'credit' && account.balance.minorUnits < body.amount.minorUnits) {
+    return HttpResponse.json({ code: 'insufficient_funds' }, { status: 422 });
+  }
+
+  account.balance.minorUnits -= body.amount.minorUnits;
+  db.transactions.unshift({
+    id: `txn-${crypto.randomUUID()}`,
+    accountId: account.id,
+    date: new Date().toISOString(),
+    description: body.reference ? `${body.payeeName} – ${body.reference}` : body.payeeName,
+    category: 'other',
+    amount: { minorUnits: -body.amount.minorUnits, currency: body.amount.currency },
+  });
+
+  const payment: Payment = {
+    id: `pay-${crypto.randomUUID()}`,
+    status: 'completed',
+    createdAt: new Date().toISOString(),
+  };
+  processedPayments.set(key, payment);
+
+  return HttpResponse.json(payment, { status: 201 });
+}),
 ];
