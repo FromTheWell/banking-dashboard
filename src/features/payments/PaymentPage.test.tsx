@@ -51,6 +51,19 @@ describe('PaymentPage', () => {
     expect(await screen.findByRole('combobox', { name: /from account/i })).toHaveValue('acc-002');
   });
 
+  it('links back to the account the payment started from', async () => {
+    const { user } = renderApp('/payments/new?from=acc-001');
+
+    await user.click(await screen.findByRole('link', { name: /back to current account/i }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Current Account' })).toBeInTheDocument();
+  });
+
+  it('links back to the accounts list when no account is given', async () => {
+    renderApp('/payments/new');
+    expect(await screen.findByRole('link', { name: /back to accounts/i })).toHaveAttribute('href', '/');
+  });
+
   it('is reachable from an account page', async () => {
     const { user } = renderApp('/accounts/acc-001');
 

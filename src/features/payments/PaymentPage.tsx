@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { Account, Payment, PaymentRequest } from '../../api/schemas';
 import { useAccounts } from '../accounts/useAccounts';
 import { PaymentForm } from './PaymentForm';
@@ -7,6 +7,7 @@ import { PaymentResult } from './PaymentResult';
 import { PaymentReview } from './PaymentReview';
 import { EMPTY_PAYMENT_FORM, type PaymentFormValues } from './paymentFormSchema';
 import { useCreatePayment } from './useCreatePayment';
+import styles from './PaymentPage.module.scss';
 
 export type PaymentDraft = { request: PaymentRequest; account: Account; idempotencyKey: string };
 
@@ -50,8 +51,16 @@ export function PaymentPage() {
     );
   };
 
+  // Back to the account the user came from, or to the list if there is none.
+  const fromAccount = accountsQuery.data.find((a) => a.id === params.get('from'));
+
   return (
     <main>
+      {fromAccount ? (
+        <Link to={`/accounts/${fromAccount.id}`} className={styles.back}>← Back to {fromAccount.name}</Link>
+      ) : (
+        <Link to="/" className={styles.back}>← Back to accounts</Link>
+      )}
       <h1>Make a payment</h1>
 
       {step.name === 'form' && (
