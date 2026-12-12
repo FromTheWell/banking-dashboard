@@ -17,7 +17,9 @@ A user sees their bank accounts and balances, searches and filters transactions,
 - **Validation:** Zod (API responses and form input)
 - **Styling:** Sass with CSS Modules (`*.module.scss`) and shared design tokens
 - **Testing:** Vitest, React Testing Library, user-event, jest-dom, MSW
-- **Linting:** ESLint (typescript-eslint, react-hooks, jsx-a11y)
+- **Linting:** ESLint (typescript-eslint, react-hooks, jsx-a11y\*)
+
+\* **jsx-a11y is planned but not installed yet.** Its latest release (6.10.2) supports ESLint 9 at most, and this project uses ESLint 10. Add it only once a release supports ESLint 10. Do not install it with `--legacy-peer-deps` or `--force`, and do not downgrade ESLint to make it fit: no changes that npm flags as potentially broken. Until then, cover accessibility in tests by querying by role, label and accessible name.
  
 Do not add new dependencies without asking first. In particular: no Redux, no UI component libraries, no CSS-in-JS, no date libraries unless agreed.
  
@@ -134,6 +136,17 @@ src/
 - Commit secrets or real personal or financial data.
 - Delete or rewrite tests to make them pass.
  
+## Project report
+
+`reports/interview-report.md` explains the project's architecture, technology choices and design decisions, and why each was made. It also lists interview questions with answers. The `reports/` folder is git-ignored, so the file exists only locally; if it is missing, skip this section.
+
+- **Before starting a feature**, read the report so the new work stays consistent with the decisions already recorded there. If the feature has to go against a recorded decision, say so before writing code.
+- **After finishing a feature or a significant change**, update the report:
+  - the sections the change affects (architecture, technology choices, design decisions, testing numbers, known limitations);
+  - one new row in the **Feature log**: date, what changed, the decisions and why;
+  - new interview questions and answers if the change introduces something worth explaining;
+  - any problem hit during development and how it was solved, under **Problems hit during development**.
+
 ## Definition of done
  
 - [ ] `npm run lint`, `npm run test` and `npm run build` pass.
@@ -142,4 +155,5 @@ src/
 - [ ] New behaviour is covered by tests.
 - [ ] No new dependency was added without agreement.
 - [ ] The code is easy for another developer to read and review.
+- [ ] `reports/interview-report.md` is updated, if it exists locally (see [Project report](#project-report)).
  
