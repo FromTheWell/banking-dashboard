@@ -21,9 +21,7 @@ async function handleResponse<T>(res: Response, schema: z.ZodType<T>): Promise<T
 }
 
 export async function apiGet<T>(path: string, schema: z.ZodType<T>, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(`/api${path}`, { signal });
-  if (!res.ok) throw new ApiError(res.status);
-  return schema.parse(await res.json());
+  return handleResponse(await fetch(`/api${path}`, { signal }), schema);
 }
 
 export async function apiPost<T>(
