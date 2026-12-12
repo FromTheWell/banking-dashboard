@@ -138,13 +138,13 @@ src/
  
 ## Project report
 
-`reports/interview-report.md` explains the project's architecture, technology choices and design decisions, and why each was made. It also lists interview questions with answers. The `reports/` folder is git-ignored, so the file exists only locally; if it is missing, skip this section.
+`reports/report.md` explains the project's architecture, technology choices and design decisions, and why each was made. It also lists questions about the project with answers. The `reports/` folder is git-ignored, so the file exists only locally; if it is missing, skip this section.
 
 - **Before starting a feature**, read the report so the new work stays consistent with the decisions already recorded there. If the feature has to go against a recorded decision, say so before writing code.
 - **After finishing a feature or a significant change**, update the report:
   - the sections the change affects (architecture, technology choices, design decisions, testing numbers, known limitations);
   - one new row in the **Feature log**: date, what changed, the decisions and why;
-  - new interview questions and answers if the change introduces something worth explaining;
+  - new questions and answers if the change introduces something worth explaining;
   - any problem hit during development and how it was solved, under **Problems hit during development**.
 
 ## Definition of done
@@ -155,5 +155,5 @@ src/
 - [ ] New behaviour is covered by tests.
 - [ ] No new dependency was added without agreement.
 - [ ] The code is easy for another developer to read and review.
-- [ ] `reports/interview-report.md` is updated, if it exists locally (see [Project report](#project-report)).
+- [ ] `reports/report.md` is updated, if it exists locally (see [Project report](#project-report)).
  

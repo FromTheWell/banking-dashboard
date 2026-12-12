@@ -23,5 +23,5 @@ dist-ssr
 *.sln
 *.sw?
 
-# Private interview preparation notes (kept local)
+# Private project notes (kept local)
 reports/
