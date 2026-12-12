@@ -3,6 +3,10 @@ import { ApiError } from './client';
 
 const MAX_RETRIES = 3;
 
+// Reuse cached data for 30s when moving between pages. Mutations invalidate
+// what they change (see useCreatePayment), so the user's own updates show at once.
+const STALE_TIME_MS = 30_000;
+
 /**
  * Retry network failures and server errors (5xx), but not client errors (4xx):
  * a 404 or 400 will not change on retry, and retrying only delays the error page.
@@ -14,6 +18,6 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
 
 export function createQueryClient() {
   return new QueryClient({
-    defaultOptions: { queries: { retry: shouldRetry } },
+    defaultOptions: { queries: { retry: shouldRetry, staleTime: STALE_TIME_MS } },
   });
 }
