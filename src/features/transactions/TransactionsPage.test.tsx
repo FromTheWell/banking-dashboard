@@ -1,15 +1,32 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
+import { transactions } from '../../mocks/data'
 import { server } from '../../mocks/server'
 import { renderApp } from '../../testUtils'
 
 const TRANSACTIONS_URL = '/api/accounts/:accountId/transactions'
+const ACC_001_COUNT = transactions.filter(
+  (t) => t.accountId === 'acc-001',
+).length
+
+function bodyRows() {
+  const [, ...rows] = within(screen.getByRole('table')).getAllByRole('row')
+  return rows
+}
 
 /** Descriptions of the body rows, in display order. */
 function rowDescriptions() {
-  const [, ...bodyRows] = within(screen.getByRole('table')).getAllByRole('row')
-  return bodyRows.map((row) => within(row).getAllByRole('cell')[1].textContent)
+  return bodyRows().map(
+    (row) => within(row).getAllByRole('cell')[1].textContent,
+  )
+}
+
+/** Machine-readable dates of the body rows, in display order. */
+function rowDates() {
+  return bodyRows().map((row) =>
+    row.querySelector('time')?.getAttribute('datetime'),
+  )
 }
 
 describe('TransactionsPage', () => {
@@ -27,13 +44,11 @@ describe('TransactionsPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Current Account' }),
     ).toBeInTheDocument()
     await screen.findByRole('table')
-    expect(rowDescriptions()).toEqual([
-      'Northwind Apparel',
-      'Brightwave Electricity',
-      'City Metro Pass',
-      'Green Basket Market',
-      'Monthly Salary',
-    ])
+    const dates = rowDates()
+    expect(dates).toHaveLength(ACC_001_COUNT)
+    // ISO 8601 strings in UTC sort the same way as the dates they represent.
+    expect(dates).toEqual([...dates].sort().reverse())
+    expect(rowDescriptions()[0]).toBe('Peak Fitness Membership')
   })
 
   it('links back to the accounts list', async () => {
@@ -104,7 +119,10 @@ describe('TransactionsPage', () => {
 
       // The request is debounced, so wait for the table to update.
       await waitFor(() =>
-        expect(rowDescriptions()).toEqual(['City Metro Pass']),
+        expect(rowDescriptions()).toEqual([
+          'City Metro Pass',
+          'City Metro Top-up',
+        ]),
       )
     })
 
@@ -118,7 +136,12 @@ describe('TransactionsPage', () => {
       )
 
       await waitFor(() =>
-        expect(rowDescriptions()).toEqual(['Brightwave Electricity']),
+        expect(rowDescriptions()).toEqual([
+          'Brightwave Electricity',
+          'Orbit Streaming',
+          'Stellar Mobile',
+          'Riverside Lettings Rent',
+        ]),
       )
     })
 
@@ -131,15 +154,17 @@ describe('TransactionsPage', () => {
         'Lowest amount',
       )
 
+      // Largest outgoing first, incoming last.
       await waitFor(() =>
-        expect(rowDescriptions()).toEqual([
+        expect(rowDescriptions().slice(0, 2)).toEqual([
+          'Riverside Lettings Rent',
           'Northwind Apparel',
-          'Brightwave Electricity',
-          'Green Basket Market',
-          'City Metro Pass',
-          'Monthly Salary',
         ]),
       )
+      expect(rowDescriptions().slice(-2)).toEqual([
+        'Northwind Apparel Refund',
+        'Monthly Salary',
+      ])
     })
 
     it('reads the filters from the URL, so a shared link shows the same view', async () => {
@@ -154,8 +179,14 @@ describe('TransactionsPage', () => {
       expect(screen.getByRole('combobox', { name: /sort by/i })).toHaveValue(
         'amount_asc',
       )
+      // "Market Street Parking" matches the search but isn't groceries.
       await waitFor(() =>
-        expect(rowDescriptions()).toEqual(['Green Basket Market']),
+        expect(rowDescriptions()).toEqual([
+          'Green Basket Market',
+          'Green Basket Market',
+          'Green Basket Market',
+          'Fresh Fields Market',
+        ]),
       )
     })
 
@@ -169,7 +200,7 @@ describe('TransactionsPage', () => {
         'date_desc',
       )
       await screen.findByRole('table')
-      expect(rowDescriptions()).toHaveLength(5)
+      expect(rowDescriptions()).toHaveLength(ACC_001_COUNT)
     })
 
     it('offers to clear the filters when nothing matches', async () => {
