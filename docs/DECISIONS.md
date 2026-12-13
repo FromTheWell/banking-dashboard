@@ -142,7 +142,7 @@ Each entry: date, decision, why, and the trade-off when there is one.
 - **Survive a reload.** Put the payment id in the URL (`/payments/:id`) so the status page can be reopened, instead of keeping it only in memory.
 - **Balances.** Show the payment as a pending transaction, separate from booked ones, as banks do, and only treat the balance as changed once the payment completes.
 
-**Trade-off:** the demo never shows the pending screen on its own, because the mock settles instantly. Making the mock pend and settle later would mean building the status endpoint and polling now, before a real API defines how statuses work.
+**Trade-off:** the demo never shows the pending screen on its own, because the mock settles instantly. (Since "Demo scenarios for the unhappy paths" below, `?scenario=pending` and the payee `Pending Ltd` show it.) Making the mock pend and settle later would mean building the status endpoint and polling now, before a real API defines how statuses work.
 
 ## 2026-12-13 · App header and content on cards
 
@@ -262,3 +262,17 @@ Each entry: date, decision, why, and the trade-off when there is one.
 **Why:** with the state in the accounts page, coming back from an account reset it to hidden, even after the user chose to show balances. And the account page showed the balance in plain view, so hiding it on the list protected little. A context in `App` outlives page changes without putting the choice in the URL (it isn't a view to share) or in storage (a reload going back to hidden is the safer default). Transaction amounts and the balances in the payment form stay visible: the user opened them to act on them.
 
 **Trade-off:** the choice isn't remembered across reloads or tabs.
+
+## 2026-12-13 · Demo scenarios for the unhappy paths
+
+**Decision:** the mock API takes a scenario from `?scenario=` when it starts in the browser: `slow`, `error`, `flaky`, `empty` or `pending`. Unknown values mean normal, through a Zod enum. Four payee names (`Declined Ltd`, `Wrong Currency Ltd`, `Timeout Ltd`, `Pending Ltd`) trigger payment outcomes in any scenario, like a payment provider's test cards. `handlers.ts` exports `createHandlers(scenario)`: the test server uses the normal one, the browser worker the one from the URL. The README links each scenario to the live demo.
+
+**Why:**
+- **Unhappy paths are hard to see:** loading, error, empty and pending states were tested, but invisible in the demo. In a banking app they matter as much as the happy path.
+- **Links, not a control panel:** a link in the README shows a reviewer a state in one click, with no UI to build or maintain.
+- **Read once at startup:** in-app links drop the parameter, and the scenario should last until a reload.
+- **`error` returns 500**, so the app's real retry behaviour shows: the error appears after about 9 seconds, not at once.
+- **`flaky` fails once more than the app retries** (`MAX_RETRIES`, now exported), so the error shows and **Try again** is what recovers. A request overtaken by a newer one for the same path isn't counted. In dev, StrictMode sends a request twice and cancels the first, and MSW doesn't pass that cancellation to the handler.
+- **Pending payments don't move money:** the balance and transactions stay as they are, as the "Pending payments" decision requires.
+
+**Trade-off:** the scenarios live in `src/mocks/`, which only runs in dev and in the demo. Production builds leave them out, which I checked: the bundle has no scenario code. To try a state locally, add the same parameter to the dev server URL.

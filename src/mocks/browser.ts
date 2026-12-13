@@ -1,4 +1,9 @@
 import { setupWorker } from 'msw/browser'
-import { handlers } from './handlers'
+import { createHandlers } from './handlers'
+import { scenarioFrom } from './scenarios'
 
-export const worker = setupWorker(...handlers)
+// The scenario is read once, when the app loads: in-app links drop the
+// ?scenario= parameter, and the scenario should last until a reload.
+export const worker = setupWorker(
+  ...createHandlers(scenarioFrom(window.location.search)),
+)

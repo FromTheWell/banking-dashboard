@@ -27,6 +27,33 @@ Across every view:
 - One consistent look: solid blue buttons for the main action, outlined for the secondary one, and the same field style in every form.
 - Error messages in plain language; status codes and server error codes are never shown.
 
+## Try the unhappy paths
+
+In a banking app the failures matter as much as the happy path, so the demo can show them on purpose. Add `?scenario=` to any demo URL. It's read when the page loads and lasts until you reload, so you can move around the app in that scenario.
+
+| Scenario | What you'll see | Try it |
+| --- | --- | --- |
+| `slow` | Every response takes about 3 seconds, so the loading states stay on screen, and the table dims while a new search loads | [Accounts](https://fromthewell.github.io/banking-dashboard/?scenario=slow) · [Transactions](https://fromthewell.github.io/banking-dashboard/accounts/acc-001?scenario=slow) |
+| `error` | The data never loads. The app retries on its own first, so the error appears after about 9 seconds, in plain language, with **Try again** | [Accounts](https://fromthewell.github.io/banking-dashboard/?scenario=error) · [Transactions](https://fromthewell.github.io/banking-dashboard/accounts/acc-001?scenario=error) |
+| `flaky` | The same failure, but **Try again** then works: the recovery path | [Accounts](https://fromthewell.github.io/banking-dashboard/?scenario=flaky) · [Transactions](https://fromthewell.github.io/banking-dashboard/accounts/acc-001?scenario=flaky) |
+| `empty` | No accounts, and no transactions on an account | [Accounts](https://fromthewell.github.io/banking-dashboard/?scenario=empty) · [Transactions](https://fromthewell.github.io/banking-dashboard/accounts/acc-001?scenario=empty) |
+| `pending` | Payments are accepted but not settled yet: **Payment pending**, and the balance doesn't change | [Make a payment](https://fromthewell.github.io/banking-dashboard/payments/new?from=acc-001&scenario=pending) |
+
+**Payment errors.** In [the payment form](https://fromthewell.github.io/banking-dashboard/payments/new?from=acc-001), these payee names behave like a payment provider's test cards. Any valid IBAN works with them, for example `DE89 3704 0044 0532 0130 00`.
+
+| Payee name | What happens |
+| --- | --- |
+| `Declined Ltd` | The bank refuses the payment: a generic error, with no technical details |
+| `Wrong Currency Ltd` | The account can't pay in that currency |
+| `Timeout Ltd` | The first attempt fails. **Confirm and pay** again: the retry reuses the same idempotency key and goes through, so the payment is made once |
+| `Pending Ltd` | Accepted but not settled: **Payment pending** |
+
+Paying more than an account holds (for example, more than €12,890.00 from the Savings account) shows the insufficient funds message.
+
+**Not found.** An [unknown account](https://fromthewell.github.io/banking-dashboard/accounts/acc-999), a [transaction from another account](https://fromthewell.github.io/banking-dashboard/accounts/acc-001?transaction=txn-007) and an [unknown page](https://fromthewell.github.io/banking-dashboard/no-such-page) each have their own message.
+
+All of this lives in the mock API (`src/mocks/`), which only runs in development and in this demo. Production builds leave it out.
+
 ## Tech stack
 
 | Area | Tool |

@@ -1,7 +1,8 @@
 import { QueryClient } from '@tanstack/react-query'
 import { ApiError } from './client'
 
-const MAX_RETRIES = 3
+// Exported for the demo's 'flaky' scenario, which must outlast these retries.
+export const MAX_RETRIES = 3
 
 // Reuse cached data for 30s when moving between pages. Mutations invalidate
 // what they change (see useCreatePayment), so the user's own updates show at once.
