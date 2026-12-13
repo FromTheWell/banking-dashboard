@@ -17,6 +17,7 @@ A user sees their bank accounts and balances, searches and filters transactions,
 - **Validation:** Zod (API responses and form input)
 - **Styling:** Sass with CSS Modules (`*.module.scss`) and shared design tokens
 - **Testing:** Vitest, React Testing Library, user-event, jest-dom, MSW
+- **Formatting:** Prettier (config in `.prettierrc.json`)
 - **Linting:** ESLint (typescript-eslint, react-hooks, jsx-a11y\*)
 
 \* **jsx-a11y is planned but not installed yet.** Its latest release (6.10.2) supports ESLint 9 at most, and this project uses ESLint 10. Add it only once a release supports ESLint 10. Do not install it with `--legacy-peer-deps` or `--force`, and do not downgrade ESLint to make it fit: no changes that npm flags as potentially broken. Until then, cover accessibility in tests by querying by role, label and accessible name.
@@ -30,11 +31,13 @@ npm install          # install dependencies
 npm run dev          # start the dev server (http://localhost:5173)
 npm run build        # type-check and build for production
 npm run lint         # run ESLint
+npm run format       # format all files with Prettier
+npm run format:check # check formatting without changing files
 npm run test         # run Vitest once
 npm run test:watch   # run Vitest in watch mode
 ```
  
-Before saying a task is done, run `npm run lint`, `npm run test` and `npm run build`. All three must pass.
+Before saying a task is done, run `npm run format`, then `npm run lint`, `npm run test` and `npm run build`. All three checks must pass.
  
 ## Folder structure
  
