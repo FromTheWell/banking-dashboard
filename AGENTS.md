@@ -139,16 +139,12 @@ src/
 - Commit secrets or real personal or financial data.
 - Delete or rewrite tests to make them pass.
  
-## Project report
+## Decision log
 
-`reports/report.md` explains the project's architecture, technology choices and design decisions, and why each was made. It also lists questions about the project with answers. The `reports/` folder is git-ignored, so the file exists only locally; if it is missing, skip this section.
+`docs/DECISIONS.md` records significant technical decisions: the date, what was decided, and why.
 
-- **Before starting a feature**, read the report so the new work stays consistent with the decisions already recorded there. If the feature has to go against a recorded decision, say so before writing code.
-- **After finishing a feature or a significant change**, update the report:
-  - the sections the change affects (architecture, technology choices, design decisions, testing numbers, known limitations);
-  - one new row in the **Feature log**: date, what changed, the decisions and why;
-  - new questions and answers if the change introduces something worth explaining;
-  - any problem hit during development and how it was solved, under **Problems hit during development**.
+- **Before starting a feature**, read it so the new work stays consistent with earlier decisions. If the feature has to go against one, say so before writing code.
+- **After a significant change** (a new feature, a new dependency or tool, a change of approach), add an entry at the end. If it replaces an earlier decision, mark the old entry **Replaced by** instead of deleting it.
 
 ## Definition of done
  
@@ -158,5 +154,5 @@ src/
 - [ ] New behaviour is covered by tests.
 - [ ] No new dependency was added without agreement.
 - [ ] The code is easy for another developer to read and review.
-- [ ] `reports/report.md` is updated, if it exists locally (see [Project report](#project-report)).
+- [ ] `docs/DECISIONS.md` has an entry for any significant decision (see [Decision log](#decision-log)).
  

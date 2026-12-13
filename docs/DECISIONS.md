@@ -1,0 +1,125 @@
+# Decision log
+
+Significant technical decisions, oldest first: what was decided, and why. Add an entry at the end whenever a change makes or reverses a decision. If a later decision replaces an earlier one, mark the old entry as **Replaced by** the new one rather than deleting it.
+
+Each entry: date, decision, why, and the trade-off when there is one.
+
+---
+
+## 2026-12-11 · Organise code by feature
+
+**Decision:** `src/features/<feature>/` holds a feature's components, hooks, styles and tests together. Code moves to `components/`, `hooks/` or `lib/` only once a second feature needs it.
+
+**Why:** changing or deleting a feature touches one folder, and shared folders don't fill up with code only one feature uses.
+
+## 2026-12-12 · Money as integers in minor units
+
+**Decision:** amounts are `{ minorUnits, currency }` integers (cents, pence). They are formatted only for display, with `Intl.NumberFormat`. Typed amounts are parsed by splitting the string (`"12,50"` → `12 * 100 + 50`), never with `parseFloat`.
+
+**Why:** floats can't represent most decimals exactly (`0.1 + 0.2 !== 0.3`), so money maths in floats drifts. Parsing the string also lets the form reject more than 2 decimals instead of silently rounding.
+
+**Trade-off:** formatting assumes 2 decimal places, which holds for the supported currencies (EUR, USD, GBP) but not for JPY or BHD.
+
+## 2026-12-12 · Validate every API response with Zod
+
+**Decision:** every response is parsed with a Zod schema in `src/api/`, and TypeScript types are inferred from the schemas (`z.infer`). The payment form uses a Zod schema too, which also normalises the IBAN and converts the amount.
+
+**Why:** types disappear at runtime and an API can send anything. A malformed response becomes a handled error state instead of a crash deep in a component, and types and validation can't drift apart.
+
+## 2026-12-12 · TanStack Query for server state, classic routes
+
+**Decision:** server data lives in TanStack Query. React Router uses `<BrowserRouter>` and `<Routes>`, not data routers (loaders and actions).
+
+**Why:** TanStack Query gives caching, de-duplication, cancellation and retries without hand-written effects. Data routers would be a second data-loading system overlapping with it.
+
+## 2026-12-12 · Filters, search and sort in the URL
+
+**Decision:** filter state is read from and written to URL search params, with `replace: true`. Invalid values (e.g. `?category=travel`) fall back to defaults via the Zod schemas.
+
+**Why:** views survive a reload, can be bookmarked and shared, and the back button works. `replace` avoids one history entry per keystroke.
+
+## 2026-12-12 · Debounce the request, not the input
+
+**Decision:** the search box updates the URL on every keystroke; only the request waits 300 ms. Previous results stay on screen (`keepPreviousData`), marked `aria-busy`, while new ones load.
+
+**Why:** the input stays responsive and controlled, there's one request per pause instead of per keystroke, and the table doesn't flash a loading state.
+
+## 2026-12-12 · No retries on client errors
+
+**Decision:** queries retry network errors and 5xx up to 3 times, and never retry 4xx (`shouldRetry` in `api/queryClient.ts`).
+
+**Why:** a 404 never succeeds on retry. With the default retries, "Account not found" appeared only after several seconds.
+
+## 2026-12-12 · jsx-a11y postponed
+
+**Decision:** `eslint-plugin-jsx-a11y` is not installed until a release supports ESLint 10.
+
+**Why:** its latest release supports ESLint 9 at most. Forcing the install (`--legacy-peer-deps`, `--force`) is what npm calls potentially broken, and downgrading ESLint changes the whole lint toolchain for one plugin. Tests that query by role, label and accessible name cover part of the gap meanwhile.
+
+## 2026-12-12 · Payments: idempotency key per review
+
+**Decision:** a key is created with `crypto.randomUUID()` when the user reaches the review step and sent as an `Idempotency-Key` header. Retrying the confirmation reuses it; editing the details creates a new one. Buttons are disabled while the request is in flight. The currency comes from the source account, not from the user.
+
+**Why:** a timed-out request may or may not have gone through; retrying with the same key can't pay twice, and the server enforces it. A disabled button only stops double clicks, not retries or a second tab.
+
+**Trade-off:** the key lives in memory, so reloading the review page loses it along with the draft.
+
+## 2026-12-12 · Invalidate queries after a payment
+
+**Decision:** on success, the payment mutation invalidates `['accounts']` and that account's transactions, instead of editing the cache with `setQueryData`.
+
+**Why:** the server is the source of truth for balances (fees, holds and currency rules are its business), so the client refetches rather than computing a new balance.
+
+## 2026-12-12 · Cache data for 30 seconds
+
+**Decision:** `staleTime: 30_000`, set in `createQueryClient` together with the retry rule.
+
+**Why:** moving between pages reuses the cache instead of refetching and flashing a loading state. Data the user changes stays fresh because mutations invalidate it. Keeping both settings in one function (with a test) stops one of them being dropped by accident.
+
+## 2026-12-12 · Shared styles as Sass mixins, not a Button component
+
+**Decision:** repeated patterns (fields, primary and secondary buttons, back links) are mixins in `styles/_mixins.scss`, built on the tokens in `styles/_tokens.scss`. Plain `<button>` and `<a>` get a base style globally.
+
+**Why:** the look is shared but the markup isn't: some actions are `<button>`s, some are router `<Link>`s. A mixin shares the CSS without a component and props for every variant. A component becomes worth it once buttons share behaviour too (icons, spinners).
+
+## 2026-12-12 · A writable mock database, reset after each test
+
+**Decision:** MSW handlers work on a `structuredClone` of the fixtures, and `resetDb()` runs after every test. Mock latency is 0 under Vitest (`LATENCY_MS`).
+
+**Why:** payments change balances and add transactions, so without a reset one test's payment leaks into the next. Real delays put tests close to Testing Library's 1 s `findBy` timeout.
+
+## 2026-12-12 · One response handler for GET and POST
+
+**Decision:** `apiGet` and `apiPost` share `handleResponse`. On failure it throws an `ApiError` with the status and the server's error `code`. Every mock error body is `{ code }` (e.g. `account_not_found`).
+
+**Why:** errors are read the same way whatever the method, so the UI can map any code to a plain message. Status codes and error codes are never shown to the user.
+
+## 2026-12-13 · Prettier for formatting
+
+**Decision:** Prettier formats the code (`npm run format`, `npm run format:check`). The config only sets what the code mostly used already (no semicolons, single quotes) plus `endOfLine: "auto"`. Markdown is excluded. No `eslint-config-prettier`.
+
+**Why:** the format was inconsistent. Matching the majority style kept the reformat small. `endOfLine: "auto"` avoids failures on Windows checkouts with CRLF. Prettier pads wide Markdown tables into hard-to-read rows. The ESLint config has no formatting rules, so there is nothing to turn off.
+
+## 2026-12-13 · Category labels typed by category
+
+**Decision:** `CATEGORY_LABELS` is a `Record<Category, string>` in the transactions feature, used by both the filter and the table.
+
+**Why:** one source for display names, and adding a category to the schema without a label fails the build.
+
+## 2026-12-13 · Catch-all not found route
+
+**Decision:** a `path="*"` route in `App.tsx` shows "Page not found" with a link back to the accounts list, written inline like the account 404.
+
+**Why:** unknown URLs showed a blank page. Inline markup avoids a new folder for a few lines.
+
+## 2026-12-13 · Tests fail on unmocked requests
+
+**Decision:** `server.listen({ onUnhandledFrame: 'error' })` in `setupTests.ts` (`onUnhandledFrame` is MSW 3's name for the older `onUnhandledRequest`). Tests that depend on the amount of mock data read it from the fixtures instead of hard-coding full lists.
+
+**Why:** a missing handler fails loudly instead of passing silently or reaching the real network. Demo data can grow without breaking unrelated tests.
+
+## 2026-12-13 · A public decision log
+
+**Decision:** decisions are recorded here, and `AGENTS.md` requires an entry for every significant change.
+
+**Why:** the reasoning behind the code stays with the code, for anyone reading or changing it.

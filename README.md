@@ -98,4 +98,4 @@ Code is organised by feature. Something moves to `components/`, `hooks/` or `lib
 
 ## Contributing
 
-Conventions, boundaries and the definition of done are in [AGENTS.md](AGENTS.md). Before opening a change, make sure `npm run lint`, `npm run test` and `npm run build` all pass.
+Conventions, boundaries and the definition of done are in [AGENTS.md](AGENTS.md). Significant technical decisions and the reasons for them are in [docs/DECISIONS.md](docs/DECISIONS.md). Before opening a change, make sure `npm run lint`, `npm run test` and `npm run build` all pass.
