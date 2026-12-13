@@ -172,3 +172,9 @@ Each entry: date, decision, why, and the trade-off when there is one.
 - **Motion:** the lift only animates under `prefers-reduced-motion: no-preference`.
 
 **Trade-off:** the "shown" state is per card and resets on reload, since it's plain `useState`. Remembering it would mean storing a preference, and AGENTS.md keeps sensitive data out of `localStorage`. The balance on an account's own page and in the payment form stays visible: the user opened them on purpose.
+
+## 2026-12-13 · Transactions grouped by day, categories as tags
+
+**Decision:** when sorted by date, the table has one `<tbody>` per day, headed by a `<th scope="rowgroup">` ("Today", "Yesterday", "12 December", or "12 December 2025" for another year), and drops the Date column. Sorted by amount, it stays one flat list with the Date column. Categories are coloured pills that always carry their text label. Rows get a background on hover.
+
+**Why:** day headings are how banking apps show history, and they only make sense in date order: by amount, the same day would appear in scattered groups. Days are the user's local days, so a payment at 23:30 counts on the day it happened for them. `groupByDay` merges all transactions of a day even if they arrive out of order, so group keys stay unique while the previous results show during a sort change. The category column on phones is now hidden by class, not by position, because the columns differ between the two layouts.

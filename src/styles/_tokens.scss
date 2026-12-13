@@ -16,6 +16,7 @@ $color-primary-hover: #2a38ab;
 $color-focus: #3446d4;
 $color-success: #137a3f;
 $color-danger: #b42318;
+$color-bg-hover: #f0f2f7; // table rows under the pointer
 $color-bg-subtle: $color-bg-page; // badges and group headings on white
 
 // Bank avatars: white text on each, all at least 5.4:1 (WCAG AA).
@@ -30,6 +31,35 @@ $bank-colors: (
   #0e7090,
   #475467,
   #854a0e
+);
+
+// Transaction categories: (background, text), all at least 6.8:1.
+// Keys match the category ids in the API schema.
+$category-colors: (
+  groceries: (
+    #e3f4ea,
+    #0f5c30,
+  ),
+  transport: (
+    #e6edff,
+    #2a38ab,
+  ),
+  bills: (
+    #fdefe0,
+    #8a3c06,
+  ),
+  salary: (
+    #ddf3f5,
+    #0b5560,
+  ),
+  shopping: (
+    #f5e8fb,
+    #6b2386,
+  ),
+  other: (
+    #eceef2,
+    #474e5a,
+  ),
 );
 
 // Typography

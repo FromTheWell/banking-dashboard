@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Transaction } from '../../api/schemas'
 import { TransactionTable } from './TransactionTable'
 
@@ -65,5 +65,76 @@ describe('TransactionTable', () => {
   it('flags the table as busy while new results load', () => {
     render(<TransactionTable transactions={transactions} isUpdating />)
     expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
+  })
+
+  describe('grouped by date', () => {
+    // Local dates, so the tests pass in any time zone.
+    const at = (day: number, hour: number) =>
+      new Date(2026, 11, day, hour).toISOString()
+    const recent: Transaction[] = [
+      {
+        ...transactions[1],
+        id: 'today-1',
+        date: at(13, 9),
+        description: 'Coffee',
+      },
+      {
+        ...transactions[1],
+        id: 'today-2',
+        date: at(13, 8),
+        description: 'Bus',
+      },
+      {
+        ...transactions[1],
+        id: 'yday',
+        date: at(12, 18),
+        description: 'Dinner',
+      },
+      {
+        ...transactions[0],
+        id: 'older',
+        date: at(1, 12),
+        description: 'Payday',
+      },
+    ]
+
+    beforeEach(() => {
+      // Fake only the clock: "today" is 13 December 2026.
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(2026, 11, 13, 10))
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('puts the rows of each day under a day heading', () => {
+      render(<TransactionTable transactions={recent} groupByDate />)
+
+      const headings = screen.getAllByRole('rowheader')
+      expect(headings.map((h) => h.textContent)).toEqual([
+        'Today',
+        'Yesterday',
+        '1 December',
+      ])
+      expect(within(headings[0]).getByText('Today')).toHaveAttribute(
+        'datetime',
+        '2026-12-13',
+      )
+
+      // Each day is its own row group, with its transactions inside.
+      const [today, yesterday, older] = screen.getAllByRole('rowgroup').slice(1) // skip the header
+      expect(within(today).getByText('Coffee')).toBeInTheDocument()
+      expect(within(today).getByText('Bus')).toBeInTheDocument()
+      expect(within(yesterday).getByText('Dinner')).toBeInTheDocument()
+      expect(within(older).getByText('Payday')).toBeInTheDocument()
+    })
+
+    it('drops the Date column, since the day heading says it', () => {
+      render(<TransactionTable transactions={recent} groupByDate />)
+
+      expect(
+        screen.getAllByRole('columnheader').map((h) => h.textContent),
+      ).toEqual(['Description', 'Category', 'Amount'])
+    })
   })
 })

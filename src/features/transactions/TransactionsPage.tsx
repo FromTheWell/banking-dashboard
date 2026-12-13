@@ -69,6 +69,8 @@ export function TransactionsPage() {
         {query.isSuccess && query.data.length > 0 && (
           <TransactionTable
             transactions={query.data}
+            // Day headings only make sense in date order, not sorted by amount.
+            groupByDate={filters.sort.startsWith('date')}
             isUpdating={query.isPlaceholderData}
           />
         )}

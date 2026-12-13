@@ -10,23 +10,29 @@ const ACC_001_COUNT = transactions.filter(
   (t) => t.accountId === 'acc-001',
 ).length
 
-function bodyRows() {
-  const [, ...rows] = within(screen.getByRole('table')).getAllByRole('row')
-  return rows
+/** Transaction rows: skips the header row and the day heading rows. */
+function transactionRows() {
+  return within(screen.getByRole('table'))
+    .getAllByRole('row')
+    .filter((row) => within(row).queryAllByRole('cell').length > 0)
 }
 
-/** Descriptions of the body rows, in display order. */
+/** Descriptions of the transactions, in display order. */
 function rowDescriptions() {
-  return bodyRows().map(
-    (row) => within(row).getAllByRole('cell')[1].textContent,
+  // Found by header, because the Date column is only there when not grouped by day.
+  const column = within(screen.getByRole('table'))
+    .getAllByRole('columnheader')
+    .findIndex((h) => h.textContent === 'Description')
+  return transactionRows().map(
+    (row) => within(row).getAllByRole('cell')[column].textContent,
   )
 }
 
-/** Machine-readable dates of the body rows, in display order. */
-function rowDates() {
-  return bodyRows().map((row) =>
-    row.querySelector('time')?.getAttribute('datetime'),
-  )
+/** Machine-readable days of the day headings, in display order. */
+function dayHeadingDates() {
+  return within(screen.getByRole('table'))
+    .getAllByRole('rowheader')
+    .map((h) => h.querySelector('time')?.getAttribute('datetime'))
 }
 
 describe('TransactionsPage', () => {
@@ -37,18 +43,31 @@ describe('TransactionsPage', () => {
     )
   })
 
-  it('lists the account transactions, newest first, under the account name', async () => {
+  it('lists the account transactions by day, newest first, under the account name', async () => {
     renderApp('/accounts/acc-001')
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Current Account' }),
     ).toBeInTheDocument()
     await screen.findByRole('table')
-    const dates = rowDates()
-    expect(dates).toHaveLength(ACC_001_COUNT)
-    // ISO 8601 strings in UTC sort the same way as the dates they represent.
-    expect(dates).toEqual([...dates].sort().reverse())
+    expect(transactionRows()).toHaveLength(ACC_001_COUNT)
     expect(rowDescriptions()[0]).toBe('Peak Fitness Membership')
+
+    // "YYYY-MM-DD" strings sort the same way as the days they represent.
+    const days = dayHeadingDates()
+    expect(days.length).toBeGreaterThan(1)
+    expect(days).toEqual([...days].sort().reverse())
+  })
+
+  it('lists the transactions without day headings when sorted by amount', async () => {
+    renderApp('/accounts/acc-001?sort=amount_desc')
+
+    await screen.findByRole('table')
+    expect(screen.queryAllByRole('rowheader')).toHaveLength(0)
+    expect(
+      screen.getByRole('columnheader', { name: 'Date' }),
+    ).toBeInTheDocument()
+    expect(transactionRows()).toHaveLength(ACC_001_COUNT)
   })
 
   it('shows the account bank, type, masked IBAN and balance above the transactions', async () => {

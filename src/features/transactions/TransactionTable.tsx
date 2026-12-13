@@ -1,53 +1,61 @@
 import type { Transaction } from '../../api/schemas'
-import { formatMoney } from '../../lib/money'
-import { CATEGORY_LABELS } from './categoryLabels'
+import { dayLabel, groupByDay } from './groupByDay'
+import { TransactionRow } from './TransactionRow'
 import styles from './TransactionTable.module.scss'
 
-const dateFormatter = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-})
+type Props = {
+  transactions: Transaction[]
+  /** Group rows under day headings ("Today", "12 December"). Only makes sense when sorted by date. */
+  groupByDate?: boolean
+  isUpdating?: boolean
+}
 
-type Props = { transactions: Transaction[]; isUpdating?: boolean }
+export function TransactionTable({
+  transactions,
+  groupByDate = false,
+  isUpdating = false,
+}: Props) {
+  const now = new Date()
+  // Grouped rows drop the Date column: the day heading already says it.
+  const columnCount = groupByDate ? 3 : 4
 
-export function TransactionTable({ transactions, isUpdating = false }: Props) {
   return (
     <table className={styles.table} aria-busy={isUpdating}>
       <caption className="visually-hidden">Transactions</caption>
       <thead>
         <tr>
-          <th scope="col">Date</th>
+          {!groupByDate && <th scope="col">Date</th>}
           <th scope="col">Description</th>
-          <th scope="col">Category</th>
+          <th scope="col" className={styles.category}>
+            Category
+          </th>
           <th scope="col" className={styles.amount}>
             Amount
           </th>
         </tr>
       </thead>
-      <tbody>
-        {transactions.map((t) => {
-          const incoming = t.amount.minorUnits > 0
-          return (
-            <tr key={t.id}>
-              <td>
-                <time dateTime={t.date}>
-                  {dateFormatter.format(new Date(t.date))}
-                </time>
-              </td>
-              <td>{t.description}</td>
-              <td>{CATEGORY_LABELS[t.category]}</td>
-              <td
-                className={`${styles.amount} ${incoming ? styles.incoming : styles.outgoing}`}
-              >
-                {/* Sign carries the meaning, not only the colour (accessibility). */}
-                {incoming ? '+' : ''}
-                {formatMoney(t.amount)}
-              </td>
+
+      {groupByDate ? (
+        // One <tbody> per day, headed by a row header for the whole group.
+        groupByDay(transactions).map((group) => (
+          <tbody key={group.day}>
+            <tr>
+              <th scope="rowgroup" colSpan={columnCount} className={styles.day}>
+                <time dateTime={group.day}>{dayLabel(group.day, now)}</time>
+              </th>
             </tr>
-          )
-        })}
-      </tbody>
+            {group.transactions.map((t) => (
+              <TransactionRow key={t.id} transaction={t} showDate={false} />
+            ))}
+          </tbody>
+        ))
+      ) : (
+        <tbody>
+          {transactions.map((t) => (
+            <TransactionRow key={t.id} transaction={t} showDate />
+          ))}
+        </tbody>
+      )}
     </table>
   )
 }

@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use '../../styles/_tokens' as *;
 
 .table {
@@ -25,8 +26,20 @@
   // Dim the table while new results load (keepPreviousData).
   &[aria-busy='true'] {
     opacity: 0.6;
-    transition: opacity 150ms;
+    transition: opacity $transition-fast;
   }
+}
+
+// Helps the eye follow a row across to its amount.
+.row:hover td {
+  background: $color-bg-hover;
+}
+
+// "Today", "12 December": heads the rows of one day.
+.table .day {
+  padding-top: $space-4;
+  background: $color-bg-subtle;
+  color: $color-text;
 }
 
 // Scoped to .table so it outranks `.table th, .table td { text-align: left }`.
@@ -43,10 +56,26 @@
   color: inherit;
 }
 
+// Category pill: coloured per category, always with its text label.
+.tag {
+  display: inline-block;
+  padding: 0 $space-2;
+  font-size: $font-sm;
+  font-weight: 500;
+  border-radius: $radius-full;
+  white-space: nowrap;
+
+  @each $category, $colors in $category-colors {
+    &[data-category='#{$category}'] {
+      background: list.nth($colors, 1);
+      color: list.nth($colors, 2);
+    }
+  }
+}
+
 // Small screens: hide the category column to keep the table readable.
 @media (max-width: $bp-md) {
-  .table th:nth-child(3),
-  .table td:nth-child(3) {
+  .table .category {
     display: none;
   }
 
