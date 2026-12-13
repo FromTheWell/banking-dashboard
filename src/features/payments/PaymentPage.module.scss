@@ -1,3 +1,5 @@
 @use '../../styles/mixins' as *;
 
-.back { @include back-link; }
+.back {
+  @include back-link;
+}

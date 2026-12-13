@@ -1,23 +1,24 @@
-import { Link, useParams } from 'react-router-dom';
-import { ApiError } from '../../api/client';
-import { useDebounce } from '../../hooks/useDebounce';
-import { useAccounts } from '../accounts/useAccounts';
-import { TransactionFiltersBar } from './TransactionFiltersBar';
-import { TransactionTable } from './TransactionTable';
-import { useTransactionFilters } from './useTransactionFilters';
-import { useTransactions } from './useTransactions';
-import styles from './TransactionsPage.module.scss';
+import { Link, useParams } from 'react-router-dom'
+import { ApiError } from '../../api/client'
+import { useDebounce } from '../../hooks/useDebounce'
+import { useAccounts } from '../accounts/useAccounts'
+import { TransactionFiltersBar } from './TransactionFiltersBar'
+import { TransactionTable } from './TransactionTable'
+import { useTransactionFilters } from './useTransactionFilters'
+import { useTransactions } from './useTransactions'
+import styles from './TransactionsPage.module.scss'
 
 export function TransactionsPage() {
-  const { accountId = '' } = useParams();
-  const { filters, setFilter, clearFilters, hasActiveFilters } = useTransactionFilters();
+  const { accountId = '' } = useParams()
+  const { filters, setFilter, clearFilters, hasActiveFilters } =
+    useTransactionFilters()
 
   // The input updates the URL immediately; only the request is debounced.
-  const debouncedQ = useDebounce(filters.q);
-  const query = useTransactions(accountId, { ...filters, q: debouncedQ });
+  const debouncedQ = useDebounce(filters.q)
+  const query = useTransactions(accountId, { ...filters, q: debouncedQ })
 
   // Reuses the cached accounts list: no extra request.
-  const account = useAccounts().data?.find((a) => a.id === accountId);
+  const account = useAccounts().data?.find((a) => a.id === accountId)
 
   if (query.error instanceof ApiError && query.error.status === 404) {
     return (
@@ -25,15 +26,20 @@ export function TransactionsPage() {
         <h1>Account not found</h1>
         <Link to="/">Back to accounts</Link>
       </main>
-    );
+    )
   }
 
   return (
     <main>
-      <Link to="/" className={styles.back}>← Back to accounts</Link>
+      <Link to="/" className={styles.back}>
+        ← Back to accounts
+      </Link>
       <div className={styles.header}>
         <h1>{account ? account.name : 'Transactions'}</h1>
-        <Link to={`/payments/new?from=${encodeURIComponent(accountId)}`} className={styles.action}>
+        <Link
+          to={`/payments/new?from=${encodeURIComponent(accountId)}`}
+          className={styles.action}
+        >
           Make a payment
         </Link>
       </div>
@@ -45,7 +51,9 @@ export function TransactionsPage() {
       {query.isError && (
         <div role="alert">
           <p>We couldn't load your transactions.</p>
-          <button type="button" onClick={() => query.refetch()}>Try again</button>
+          <button type="button" onClick={() => query.refetch()}>
+            Try again
+          </button>
         </div>
       )}
 
@@ -53,14 +61,19 @@ export function TransactionsPage() {
         <div>
           <p>No transactions match your filters.</p>
           {hasActiveFilters && (
-            <button type="button" onClick={clearFilters}>Clear filters</button>
+            <button type="button" onClick={clearFilters}>
+              Clear filters
+            </button>
           )}
         </div>
       )}
 
       {query.isSuccess && query.data.length > 0 && (
-        <TransactionTable transactions={query.data} isUpdating={query.isPlaceholderData} />
+        <TransactionTable
+          transactions={query.data}
+          isUpdating={query.isPlaceholderData}
+        />
       )}
     </main>
-  );
+  )
 }

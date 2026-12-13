@@ -1,27 +1,33 @@
-import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import type { Payment } from '../../api/schemas';
-import { formatMoney } from '../../lib/money';
-import type { PaymentDraft } from './PaymentPage';
+import { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
+import type { Payment } from '../../api/schemas'
+import { formatMoney } from '../../lib/money'
+import type { PaymentDraft } from './PaymentPage'
 
-type Props = { draft: PaymentDraft; payment: Payment; onNewPayment: () => void };
+type Props = { draft: PaymentDraft; payment: Payment; onNewPayment: () => void }
 
 export function PaymentResult({ draft, payment, onNewPayment }: Props) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Move focus to the result so screen reader users hear the outcome.
-  useEffect(() => headingRef.current?.focus(), []);
+  useEffect(() => headingRef.current?.focus(), [])
 
   return (
     <section aria-labelledby="result-heading">
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1}>Payment sent</h2>
+      <h2 id="result-heading" ref={headingRef} tabIndex={-1}>
+        Payment sent
+      </h2>
       <p>
-        You sent {formatMoney(draft.request.amount)} to {draft.request.payeeName}.
+        You sent {formatMoney(draft.request.amount)} to{' '}
+        {draft.request.payeeName}.
       </p>
-      <p>Payment reference: <code>{payment.id}</code></p>
-
+      <p>
+        Payment reference: <code>{payment.id}</code>
+      </p>
       <Link to={`/accounts/${draft.account.id}`}>Back to account</Link>{' '}
-      <button type="button" onClick={onNewPayment}>Make another payment</button>
+      <button type="button" onClick={onNewPayment}>
+        Make another payment
+      </button>
     </section>
-  );
+  )
 }

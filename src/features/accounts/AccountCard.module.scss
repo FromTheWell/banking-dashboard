@@ -17,7 +17,20 @@
   }
 }
 
-.bank, .meta { color: $color-text-muted; font-size: $font-sm; }
-.name { margin: 0; font-size: $font-lg; }
-.balance { margin-top: $space-2; font-size: $font-xl; font-weight: 600; }
-.negative { color: $color-danger; }
+.bank,
+.meta {
+  color: $color-text-muted;
+  font-size: $font-sm;
+}
+.name {
+  margin: 0;
+  font-size: $font-lg;
+}
+.balance {
+  margin-top: $space-2;
+  font-size: $font-xl;
+  font-weight: 600;
+}
+.negative {
+  color: $color-danger;
+}

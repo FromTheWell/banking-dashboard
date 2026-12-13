@@ -7,7 +7,9 @@
   gap: $space-4;
   max-width: 480px;
 
-  button[type='submit'] { align-self: flex-start; }
+  button[type='submit'] {
+    align-self: flex-start;
+  }
 }
 
 .field {
@@ -15,12 +17,18 @@
   flex-direction: column;
   gap: $space-1;
 
-  label { font-weight: 600; }
+  label {
+    font-weight: 600;
+  }
 
   input,
-  select { @include field-control; }
+  select {
+    @include field-control;
+  }
 
-  [aria-invalid='true'] { border-color: $color-danger; }
+  [aria-invalid='true'] {
+    border-color: $color-danger;
+  }
 }
 
 .error {

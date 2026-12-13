@@ -30,8 +30,12 @@
   white-space: nowrap;
 }
 
-.incoming { color: $color-success; }
-.outgoing { color: inherit; }
+.incoming {
+  color: $color-success;
+}
+.outgoing {
+  color: inherit;
+}
 
 // Small screens: hide the category column to keep the table readable.
 @media (max-width: $bp-md) {

@@ -11,8 +11,12 @@
   border: 1px solid $color-border;
   border-radius: $radius-md;
 
-  &:hover { border-color: $color-text-muted; }
-  &:focus { border-color: $color-primary; }
+  &:hover {
+    border-color: $color-text-muted;
+  }
+  &:focus {
+    border-color: $color-primary;
+  }
 }
 
 // Main action: solid blue. Used by <button> and by links styled as buttons.
@@ -62,5 +66,7 @@
   font-size: $font-sm;
   color: $color-text-muted;
 
-  &:hover { color: $color-primary; }
+  &:hover {
+    color: $color-primary;
+  }
 }

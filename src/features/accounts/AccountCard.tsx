@@ -1,19 +1,19 @@
-import { Link } from 'react-router-dom';
-import type { Account } from '../../api/schemas';
-import { maskIban } from '../../lib/iban';
-import { formatMoney } from '../../lib/money';
-import styles from './AccountCard.module.scss';
+import { Link } from 'react-router-dom'
+import type { Account } from '../../api/schemas'
+import { maskIban } from '../../lib/iban'
+import { formatMoney } from '../../lib/money'
+import styles from './AccountCard.module.scss'
 
 const TYPE_LABELS: Record<Account['type'], string> = {
   checking: 'Current',
   savings: 'Savings',
   credit: 'Credit card',
-};
+}
 
-type Props = { account: Account };
+type Props = { account: Account }
 
 export function AccountCard({ account }: Props) {
-  const negative = account.balance.minorUnits < 0;
+  const negative = account.balance.minorUnits < 0
 
   return (
     <Link to={`/accounts/${account.id}`} className={styles.card}>
@@ -26,5 +26,5 @@ export function AccountCard({ account }: Props) {
         {formatMoney(account.balance)}
       </span>
     </Link>
-  );
+  )
 }

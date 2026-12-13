@@ -1,18 +1,21 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createPayment } from '../../api/payments';
-import type { PaymentRequest } from '../../api/schemas';
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { createPayment } from '../../api/payments'
+import type { PaymentRequest } from '../../api/schemas'
 
-type Variables = { request: PaymentRequest; idempotencyKey: string };
+type Variables = { request: PaymentRequest; idempotencyKey: string }
 
 export function useCreatePayment() {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ request, idempotencyKey }: Variables) => createPayment(request, idempotencyKey),
+    mutationFn: ({ request, idempotencyKey }: Variables) =>
+      createPayment(request, idempotencyKey),
     onSuccess: (_payment, { request }) => {
       // Balances and the transaction list are now stale: refetch them.
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
-      queryClient.invalidateQueries({ queryKey: ['transactions', request.fromAccountId] });
+      queryClient.invalidateQueries({ queryKey: ['accounts'] })
+      queryClient.invalidateQueries({
+        queryKey: ['transactions', request.fromAccountId],
+      })
     },
-  });
+  })
 }

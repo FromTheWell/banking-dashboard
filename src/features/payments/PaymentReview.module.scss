@@ -7,8 +7,12 @@
   gap: $space-2 $space-4;
   max-width: 480px;
 
-  dt { color: $color-text-muted; }
-  dd { margin: 0; }
+  dt {
+    color: $color-text-muted;
+  }
+  dd {
+    margin: 0;
+  }
 }
 
 .amount {
@@ -22,7 +26,9 @@
   font-size: $font-sm;
 }
 
-.error { color: $color-danger; }
+.error {
+  color: $color-danger;
+}
 
 .actions {
   display: flex;
@@ -30,5 +36,7 @@
   gap: $space-3;
 
   // "Edit details" is the secondary action.
-  button:first-child { @include button-secondary; }
+  button:first-child {
+    @include button-secondary;
+  }
 }

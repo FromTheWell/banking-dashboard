@@ -1,56 +1,72 @@
-import { screen } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
-import { accounts } from '../../mocks/data';
-import { server } from '../../mocks/server';
-import { renderApp } from '../../testUtils';
+import { screen } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { describe, expect, it } from 'vitest'
+import { accounts } from '../../mocks/data'
+import { server } from '../../mocks/server'
+import { renderApp } from '../../testUtils'
 
 describe('AccountsPage', () => {
   it('shows a loading state while accounts are fetched', () => {
-    renderApp('/');
-    expect(screen.getByRole('status')).toHaveTextContent(/loading accounts/i);
-  });
+    renderApp('/')
+    expect(screen.getByRole('status')).toHaveTextContent(/loading accounts/i)
+  })
 
   it('lists every account with its balance', async () => {
-    renderApp('/');
+    renderApp('/')
 
-    const items = await screen.findAllByRole('listitem');
-    expect(items).toHaveLength(accounts.length);
-    expect(screen.getByRole('heading', { name: 'Current Account' })).toBeInTheDocument();
-    expect(screen.getByText('€3,245.67')).toBeInTheDocument();
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
-  });
+    const items = await screen.findAllByRole('listitem')
+    expect(items).toHaveLength(accounts.length)
+    expect(
+      screen.getByRole('heading', { name: 'Current Account' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('€3,245.67')).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
 
   it('shows an empty state when no accounts are connected', async () => {
-    server.use(http.get('/api/accounts', () => HttpResponse.json([])));
-    renderApp('/');
+    server.use(http.get('/api/accounts', () => HttpResponse.json([])))
+    renderApp('/')
 
-    expect(await screen.findByText(/haven't connected any accounts/i)).toBeInTheDocument();
-    expect(screen.queryByRole('list')).not.toBeInTheDocument();
-  });
+    expect(
+      await screen.findByText(/haven't connected any accounts/i),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+  })
 
   it('shows an error without technical details, and recovers on retry', async () => {
     server.use(
-      http.get('/api/accounts', () => HttpResponse.json({ error: 'boom' }, { status: 500 }), { once: true }),
-    );
-    const { user } = renderApp('/');
+      http.get(
+        '/api/accounts',
+        () => HttpResponse.json({ error: 'boom' }, { status: 500 }),
+        { once: true },
+      ),
+    )
+    const { user } = renderApp('/')
 
-    const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent(/couldn't load your accounts/i);
-    expect(alert).not.toHaveTextContent(/500|boom/);
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(/couldn't load your accounts/i)
+    expect(alert).not.toHaveTextContent(/500|boom/)
 
-    await user.click(screen.getByRole('button', { name: /try again/i }));
+    await user.click(screen.getByRole('button', { name: /try again/i }))
 
-    expect(await screen.findByRole('heading', { name: 'Current Account' })).toBeInTheDocument();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-  });
+    expect(
+      await screen.findByRole('heading', { name: 'Current Account' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
 
   it('opens the transactions of an account when its card is clicked', async () => {
-    const { user } = renderApp('/');
+    const { user } = renderApp('/')
 
-    await user.click(await screen.findByRole('link', { name: /savings account/i }));
+    await user.click(
+      await screen.findByRole('link', { name: /savings account/i }),
+    )
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Savings Account' })).toBeInTheDocument();
-    expect(await screen.findByText('Transfer from Current Account')).toBeInTheDocument();
-  });
-});
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Savings Account' }),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByText('Transfer from Current Account'),
+    ).toBeInTheDocument()
+  })
+})

@@ -1,49 +1,68 @@
-import { describe, expect, it } from 'vitest';
-import { accounts, transactions } from '../mocks/data';
-import { AccountsSchema, MoneySchema, TransactionSchema, TransactionsSchema } from './schemas';
+import { describe, expect, it } from 'vitest'
+import { accounts, transactions } from '../mocks/data'
+import {
+  AccountsSchema,
+  MoneySchema,
+  TransactionSchema,
+  TransactionsSchema,
+} from './schemas'
 
 describe('AccountsSchema', () => {
   it('accepts the mock accounts', () => {
-    expect(AccountsSchema.safeParse(accounts).success).toBe(true);
-  });
+    expect(AccountsSchema.safeParse(accounts).success).toBe(true)
+  })
 
   it('rejects an account with a missing field', () => {
-    const withoutIban = { ...accounts[0], iban: undefined };
-    expect(AccountsSchema.safeParse([withoutIban]).success).toBe(false);
-  });
-});
+    const withoutIban = { ...accounts[0], iban: undefined }
+    expect(AccountsSchema.safeParse([withoutIban]).success).toBe(false)
+  })
+})
 
 describe('MoneySchema', () => {
   it('accepts zero and negative amounts in minor units', () => {
-    expect(MoneySchema.safeParse({ minorUnits: 0, currency: 'GBP' }).success).toBe(true);
-    expect(MoneySchema.safeParse({ minorUnits: -43215, currency: 'EUR' }).success).toBe(true);
-  });
+    expect(
+      MoneySchema.safeParse({ minorUnits: 0, currency: 'GBP' }).success,
+    ).toBe(true)
+    expect(
+      MoneySchema.safeParse({ minorUnits: -43215, currency: 'EUR' }).success,
+    ).toBe(true)
+  })
 
   it('rejects decimal amounts', () => {
-    expect(MoneySchema.safeParse({ minorUnits: 3245.67, currency: 'EUR' }).success).toBe(false);
-  });
+    expect(
+      MoneySchema.safeParse({ minorUnits: 3245.67, currency: 'EUR' }).success,
+    ).toBe(false)
+  })
 
   it('rejects unsupported currencies', () => {
-    expect(MoneySchema.safeParse({ minorUnits: 100, currency: 'JPY' }).success).toBe(false);
-  });
-});
+    expect(
+      MoneySchema.safeParse({ minorUnits: 100, currency: 'JPY' }).success,
+    ).toBe(false)
+  })
+})
 
 describe('TransactionSchema', () => {
-  const valid = transactions[0];
+  const valid = transactions[0]
 
   it('accepts the mock transactions', () => {
-    expect(TransactionsSchema.safeParse(transactions).success).toBe(true);
-  });
+    expect(TransactionsSchema.safeParse(transactions).success).toBe(true)
+  })
 
   it('rejects a date that is not ISO 8601', () => {
-    expect(TransactionSchema.safeParse({ ...valid, date: '01/12/2026' }).success).toBe(false);
-  });
+    expect(
+      TransactionSchema.safeParse({ ...valid, date: '01/12/2026' }).success,
+    ).toBe(false)
+  })
 
   it('rejects an unknown category', () => {
-    expect(TransactionSchema.safeParse({ ...valid, category: 'travel' }).success).toBe(false);
-  });
+    expect(
+      TransactionSchema.safeParse({ ...valid, category: 'travel' }).success,
+    ).toBe(false)
+  })
 
   it('rejects an empty description', () => {
-    expect(TransactionSchema.safeParse({ ...valid, description: '' }).success).toBe(false);
-  });
-});
+    expect(
+      TransactionSchema.safeParse({ ...valid, description: '' }).success,
+    ).toBe(false)
+  })
+})

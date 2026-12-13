@@ -1,9 +1,9 @@
-import { AccountCard } from './AccountCard';
-import { useAccounts } from './useAccounts';
-import styles from './AccountsPage.module.scss';
+import { AccountCard } from './AccountCard'
+import { useAccounts } from './useAccounts'
+import styles from './AccountsPage.module.scss'
 
 export function AccountsPage() {
-  const query = useAccounts();
+  const query = useAccounts()
 
   return (
     <main>
@@ -14,7 +14,9 @@ export function AccountsPage() {
       {query.isError && (
         <div role="alert">
           <p>We couldn't load your accounts.</p>
-          <button type="button" onClick={() => query.refetch()}>Try again</button>
+          <button type="button" onClick={() => query.refetch()}>
+            Try again
+          </button>
         </div>
       )}
 
@@ -32,5 +34,5 @@ export function AccountsPage() {
         </ul>
       )}
     </main>
-  );
+  )
 }

@@ -3,11 +3,18 @@
 
 *,
 *::before,
-*::after { box-sizing: border-box; }
+*::after {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   color: $color-text;
   background: $color-bg;
   line-height: 1.5;
@@ -31,7 +38,9 @@ a {
   }
 }
 
-button { @include button-primary; }
+button {
+  @include button-primary;
+}
 
 :focus-visible {
   outline: 3px solid $color-focus;

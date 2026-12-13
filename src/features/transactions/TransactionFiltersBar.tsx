@@ -1,22 +1,26 @@
-import { CategorySchema } from '../../api/schemas';
-import type { SortOption, TransactionFilters } from '../../api/transactions';
-import styles from './TransactionFiltersBar.module.scss';
+import { CategorySchema } from '../../api/schemas'
+import type { SortOption, TransactionFilters } from '../../api/transactions'
+import styles from './TransactionFiltersBar.module.scss'
 
 const SORT_LABELS: Record<SortOption, string> = {
   date_desc: 'Newest first',
   date_asc: 'Oldest first',
   amount_desc: 'Highest amount',
   amount_asc: 'Lowest amount',
-};
+}
 
 type Props = {
-  filters: TransactionFilters;
-  onChange: (key: keyof TransactionFilters, value: string) => void;
-};
+  filters: TransactionFilters
+  onChange: (key: keyof TransactionFilters, value: string) => void
+}
 
 export function TransactionFiltersBar({ filters, onChange }: Props) {
   return (
-    <form role="search" className={styles.filters} onSubmit={(e) => e.preventDefault()}>
+    <form
+      role="search"
+      className={styles.filters}
+      onSubmit={(e) => e.preventDefault()}
+    >
       <label htmlFor="txn-search">Search</label>
       <input
         id="txn-search"
@@ -33,7 +37,9 @@ export function TransactionFiltersBar({ filters, onChange }: Props) {
       >
         <option value="">All categories</option>
         {CategorySchema.options.map((c) => (
-          <option key={c} value={c}>{c[0].toUpperCase() + c.slice(1)}</option>
+          <option key={c} value={c}>
+            {c[0].toUpperCase() + c.slice(1)}
+          </option>
         ))}
       </select>
 
@@ -44,9 +50,11 @@ export function TransactionFiltersBar({ filters, onChange }: Props) {
         onChange={(e) => onChange('sort', e.target.value)}
       >
         {Object.entries(SORT_LABELS).map(([value, label]) => (
-          <option key={value} value={value}>{label}</option>
+          <option key={value} value={value}>
+            {label}
+          </option>
         ))}
       </select>
     </form>
-  );
+  )
 }
