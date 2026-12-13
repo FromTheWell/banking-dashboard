@@ -59,11 +59,15 @@ export function TransactionsPage() {
 
       {query.isSuccess && query.data.length === 0 && (
         <div>
-          <p>No transactions match your filters.</p>
-          {hasActiveFilters && (
-            <button type="button" onClick={clearFilters}>
-              Clear filters
-            </button>
+          {hasActiveFilters ? (
+            <>
+              <p>No transactions match your filters.</p>
+              <button type="button" onClick={clearFilters}>
+                Clear filters
+              </button>
+            </>
+          ) : (
+            <p>No transactions yet.</p>
           )}
         </div>
       )}

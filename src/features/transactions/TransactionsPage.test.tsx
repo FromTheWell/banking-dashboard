@@ -85,9 +85,8 @@ describe('TransactionsPage', () => {
     server.use(http.get(TRANSACTIONS_URL, () => HttpResponse.json([])))
     renderApp('/accounts/acc-001')
 
-    expect(
-      await screen.findByText(/no transactions match/i),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(/no transactions yet/i)).toBeInTheDocument()
+    expect(screen.queryByText(/no transactions match/i)).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: /clear filters/i }),
     ).not.toBeInTheDocument()
@@ -176,6 +175,9 @@ describe('TransactionsPage', () => {
     it('offers to clear the filters when nothing matches', async () => {
       const { user } = renderApp('/accounts/acc-001?q=nothing-matches-this')
 
+      expect(
+        await screen.findByText(/no transactions match your filters/i),
+      ).toBeInTheDocument()
       await user.click(
         await screen.findByRole('button', { name: /clear filters/i }),
       )
