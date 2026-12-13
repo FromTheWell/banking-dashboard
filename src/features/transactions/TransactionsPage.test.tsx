@@ -51,6 +51,16 @@ describe('TransactionsPage', () => {
     expect(rowDescriptions()[0]).toBe('Peak Fitness Membership')
   })
 
+  it('shows the account bank, type, masked IBAN and balance above the transactions', async () => {
+    renderApp('/accounts/acc-001')
+
+    await screen.findByRole('heading', { level: 1, name: 'Current Account' })
+    expect(screen.getByText('Aurelian Bank')).toBeInTheDocument()
+    expect(screen.getByText('Current · •••• 1234')).toBeInTheDocument()
+    expect(screen.getByText('€3,245.67')).toBeInTheDocument()
+    expect(screen.queryByText(/ES91/)).not.toBeInTheDocument()
+  })
+
   it('links back to the accounts list', async () => {
     const { user } = renderApp('/accounts/acc-001')
 

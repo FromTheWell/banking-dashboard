@@ -5,27 +5,8 @@
   @include back-link;
 }
 
-// Title and "Make a payment" share a row; the link drops below on narrow screens.
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-3 $space-4;
-  margin: $space-2 0 $space-6;
-
-  h1 {
-    margin: 0;
-  }
-}
-
 // Loading, error, empty and the table share one card.
 .results {
   @include card;
   overflow-x: auto; // a wide table scrolls inside the card, not the page
-}
-
-// The main action on the page, so it looks like a button.
-.action {
-  @include button-primary;
 }

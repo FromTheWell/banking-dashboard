@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import { useDebounce } from '../../hooks/useDebounce'
 import { useAccounts } from '../accounts/useAccounts'
+import { AccountHeader } from './AccountHeader'
 import { TransactionFiltersBar } from './TransactionFiltersBar'
 import { TransactionTable } from './TransactionTable'
 import { useTransactionFilters } from './useTransactionFilters'
@@ -34,15 +35,7 @@ export function TransactionsPage() {
       <Link to="/" className={styles.back}>
         ← Back to accounts
       </Link>
-      <div className={styles.header}>
-        <h1>{account ? account.name : 'Transactions'}</h1>
-        <Link
-          to={`/payments/new?from=${encodeURIComponent(accountId)}`}
-          className={styles.action}
-        >
-          Make a payment
-        </Link>
-      </div>
+      <AccountHeader accountId={accountId} account={account} />
 
       <TransactionFiltersBar filters={filters} onChange={setFilter} />
 

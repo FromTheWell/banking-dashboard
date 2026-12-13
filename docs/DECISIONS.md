@@ -153,3 +153,9 @@ Each entry: date, decision, why, and the trade-off when there is one.
 **Why:** adding EUR to USD needs an exchange rate, a date and a source, and a made-up rate would show a number that looks exact but isn't. Per-currency totals are always correct. Totals are computed during render from the cached accounts query, not stored.
 
 **Trade-off:** there's no single "net worth" figure. That would need a rates API and a clear "converted at … on …" label.
+
+## 2026-12-13 · Account header on the transactions page
+
+**Decision:** `AccountHeader` shows the bank, the account name (the page's `<h1>`), the account type with the masked IBAN, and the balance in large type, with "Make a payment" beside it. It reads the account from the cached accounts query. The account type labels moved from `AccountCard` to `lib/accountTypes.ts`, now that two features use them.
+
+**Why:** the page showed only the account name, so users had to go back to the list to see the balance. Reusing the accounts query costs no request when coming from the list. While the accounts list loads, the header shows the title and the action only, as before.

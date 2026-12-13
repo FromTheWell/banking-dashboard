@@ -13,7 +13,7 @@ The goal is **clear, maintainable code over feature count**: a new team member s
 | Feature | Status |
 | --- | --- |
 | **Accounts:** list of accounts with current balances (IBANs masked), and the total balance per currency | Done |
-| **Transactions:** search, filter and sort, with state kept in the URL so views survive reloads and can be shared | Done |
+| **Transactions:** an account header with the bank, masked IBAN and balance; search, filter and sort, with state kept in the URL so views survive reloads and can be shared | Done |
 | **Transaction detail:** full information for a single transaction | Planned |
 | **Pay by bank:** payment form, then a consent step that shows the amount, recipient and account before the user confirms. Started from an account page (`/payments/new?from=…`), with a link back to that account; a retried confirmation can't pay twice; a payment the bank hasn't settled yet shows as pending | Done |
 
