@@ -11,22 +11,37 @@ describe('AccountsPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/loading accounts/i)
   })
 
-  it('lists every account with its balance', async () => {
-    renderApp('/')
+  it('lists every account, with its balance hidden until revealed', async () => {
+    const { user } = renderApp('/')
 
     const items = await screen.findAllByRole('listitem')
     expect(items).toHaveLength(accounts.length)
     expect(
       screen.getByRole('heading', { name: 'Current Account' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('€3,245.67')).toBeInTheDocument()
+    expect(screen.queryByText('€3,245.67')).not.toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Show Current Account balance' }),
+    )
+
+    expect(screen.getByText('€3,245.67')).toBeInTheDocument()
+    // Only that card: the others stay hidden.
+    expect(
+      screen.getByRole('button', { name: 'Show Savings Account balance' }),
+    ).toBeInTheDocument()
   })
 
   it('shows the total balance per currency, with credit card debt subtracted', async () => {
-    renderApp('/')
+    const { user } = renderApp('/')
 
     const totals = await screen.findByRole('region', { name: 'Total balance' })
+    expect(totals).not.toHaveTextContent('15,703.52')
+    await user.click(
+      within(totals).getByRole('button', { name: 'Show total balance' }),
+    )
+
     // EUR: 3,245.67 + 12,890.00 - 432.15 (credit card).
     expect(within(totals).getByText('€15,703.52')).toBeInTheDocument()
     expect(within(totals).getByText('US$1,520.40')).toBeInTheDocument()

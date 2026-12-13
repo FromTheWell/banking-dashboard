@@ -159,3 +159,16 @@ Each entry: date, decision, why, and the trade-off when there is one.
 **Decision:** `AccountHeader` shows the bank, the account name (the page's `<h1>`), the account type with the masked IBAN, and the balance in large type, with "Make a payment" beside it. It reads the account from the cached accounts query. The account type labels moved from `AccountCard` to `lib/accountTypes.ts`, now that two features use them.
 
 **Why:** the page showed only the account name, so users had to go back to the list to see the balance. Reusing the accounts query costs no request when coming from the list. While the accounts list loads, the header shows the title and the action only, as before.
+
+## 2026-12-13 · Account cards: bank avatar, type badge, hidden balances
+
+**Decision:** each account card shows a circle with the bank's initial, coloured per bank, a pill with the account type, a soft shadow and a small lift on hover. Balances, on the cards and in the totals, are hidden until the user presses the eye button beside them. The account name is the card's link, stretched over the whole card with `::after`; the eye button sits above it.
+
+**Why:**
+- **Colour per bank:** `bankColorIndex()` hashes the bank name into `$bank-colors`, so a new bank gets a colour without a lookup table. All colours pass WCAG AA with white text. Two banks can share a colour; the initial and the bank name still tell them apart.
+- **Hidden means not in the page:** a hidden balance renders a blurred placeholder in the account's currency and the words "Hidden" for screen readers. Blurring the real number would still let screen readers, copy-paste and dev tools read it.
+- **Totals are hidden too:** with one account in a currency, its total would give that balance away.
+- **Stretched link:** the whole card used to be one `<a>`, and a button inside a link is invalid HTML that screen readers announce badly. The focus ring is drawn on the `::after` so it outlines the whole card.
+- **Motion:** the lift only animates under `prefers-reduced-motion: no-preference`.
+
+**Trade-off:** the "shown" state is per card and resets on reload, since it's plain `useState`. Remembering it would mean storing a preference, and AGENTS.md keeps sensitive data out of `localStorage`. The balance on an account's own page and in the payment form stays visible: the user opened them on purpose.

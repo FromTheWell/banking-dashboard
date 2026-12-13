@@ -16,6 +16,21 @@ $color-primary-hover: #2a38ab;
 $color-focus: #3446d4;
 $color-success: #137a3f;
 $color-danger: #b42318;
+$color-bg-subtle: $color-bg-page; // badges and group headings on white
+
+// Bank avatars: white text on each, all at least 5.4:1 (WCAG AA).
+// The order matters: bankColorIndex() in the accounts feature picks by position,
+// and BANK_COLOR_COUNT there must match the length of this list.
+$bank-colors: (
+  #3446d4,
+  #137a3f,
+  #b54708,
+  #6941c6,
+  #c11574,
+  #0e7090,
+  #475467,
+  #854a0e
+);
 
 // Typography
 $font-sm: 0.875rem;
@@ -26,6 +41,14 @@ $font-2xl: 2rem;
 
 // Shape
 $radius-md: 8px;
+$radius-full: 999px; // pills and circles
+
+// Elevation and motion
+$shadow-sm: 0 1px 2px rgb(16 24 40 / 6%);
+$shadow-md: 0 8px 20px rgb(16 24 40 / 10%);
+$hover-lift: -2px; // how far a card rises under the pointer
+$transition-fast: 150ms ease-out;
+$privacy-blur: 0.35em; // scales with the amount's font size
 
 // Layout
 $content-max-width: 1100px;

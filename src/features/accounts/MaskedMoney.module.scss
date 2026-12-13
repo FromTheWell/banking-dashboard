@@ -1,0 +1,6 @@
+@use '../../styles/tokens' as *;
+
+.blurred {
+  filter: blur($privacy-blur);
+  user-select: none;
+}
