@@ -6,16 +6,7 @@
   margin-bottom: $space-6;
 }
 
-// Heading on the left, eye button on the right.
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-2;
-}
-
 .heading {
-  margin: 0;
   font-size: $font-md;
   color: $color-text-muted;
 }

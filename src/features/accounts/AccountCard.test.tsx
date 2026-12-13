@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import type { Account } from '../../api/schemas'
@@ -14,14 +13,12 @@ const account: Account = {
   balance: { minorUnits: -43215, currency: 'EUR' },
 }
 
-function renderCard() {
-  const user = userEvent.setup()
+function renderCard({ balanceShown = false } = {}) {
   render(
     <MemoryRouter>
-      <AccountCard account={account} />
+      <AccountCard account={account} balanceShown={balanceShown} />
     </MemoryRouter>,
   )
-  return { user }
 }
 
 describe('AccountCard', () => {
@@ -48,7 +45,7 @@ describe('AccountCard', () => {
     expect(screen.queryByText(/ES45/)).not.toBeInTheDocument()
   })
 
-  it('hides the balance until the user asks to see it', () => {
+  it('hides the balance unless the page shows balances', () => {
     renderCard()
 
     expect(screen.getByText('Hidden')).toBeInTheDocument()
@@ -56,30 +53,10 @@ describe('AccountCard', () => {
     expect(document.body).not.toHaveTextContent('432.15')
   })
 
-  it('shows and hides the balance with the eye button', async () => {
-    const { user } = renderCard()
-
-    await user.click(
-      screen.getByRole('button', { name: 'Show Gold Card balance' }),
-    )
-    expect(screen.getByText('-€432.15')).toBeInTheDocument()
-
-    await user.click(
-      screen.getByRole('button', { name: 'Hide Gold Card balance' }),
-    )
-    expect(screen.queryByText('-€432.15')).not.toBeInTheDocument()
-  })
-
-  it('reveals the balance with the keyboard, without opening the account', async () => {
-    const { user } = renderCard()
-
-    await user.tab() // the account link
-    await user.tab() // the eye button
-    expect(
-      screen.getByRole('button', { name: 'Show Gold Card balance' }),
-    ).toHaveFocus()
-    await user.keyboard('{Enter}')
+  it('shows the balance when the page shows balances', () => {
+    renderCard({ balanceShown: true })
 
     expect(screen.getByText('-€432.15')).toBeInTheDocument()
+    expect(screen.queryByText('Hidden')).not.toBeInTheDocument()
   })
 })

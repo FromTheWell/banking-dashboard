@@ -1,23 +1,20 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Account } from '../../api/schemas'
 import { ACCOUNT_TYPE_LABELS } from '../../lib/accountTypes'
 import { maskIban } from '../../lib/iban'
 import { bankColorIndex, bankInitial } from './bankAvatar'
 import { MaskedMoney } from './MaskedMoney'
-import { PrivacyToggle } from './PrivacyToggle'
 import styles from './AccountCard.module.scss'
 
-type Props = { account: Account }
+// balanceShown comes from the page's "Show balances" button.
+type Props = { account: Account; balanceShown: boolean }
 
 /**
  * The account name is the link, stretched over the whole card so the card is
- * clickable. The card can't be one big link: the eye button inside it would be
- * a button inside a link, which is invalid HTML and confusing for screen readers.
+ * clickable, and the link's name stays short ("Gold Card") instead of reading
+ * out the bank, type, IBAN and balance too.
  */
-export function AccountCard({ account }: Props) {
-  // Hidden by default, for privacy on a shared or visible screen.
-  const [balanceShown, setBalanceShown] = useState(false)
+export function AccountCard({ account, balanceShown }: Props) {
   const negative = account.balance.minorUnits < 0
 
   return (
@@ -40,18 +37,11 @@ export function AccountCard({ account }: Props) {
       </h2>
       <span className={styles.iban}>{maskIban(account.iban)}</span>
 
-      <div className={styles.bottom}>
-        <MaskedMoney
-          money={account.balance}
-          hidden={!balanceShown}
-          className={`${styles.balance} ${balanceShown && negative ? styles.negative : ''}`}
-        />
-        <PrivacyToggle
-          shown={balanceShown}
-          onToggle={() => setBalanceShown((shown) => !shown)}
-          subject={`${account.name} balance`}
-        />
-      </div>
+      <MaskedMoney
+        money={account.balance}
+        hidden={!balanceShown}
+        className={`${styles.balance} ${balanceShown && negative ? styles.negative : ''}`}
+      />
     </div>
   )
 }

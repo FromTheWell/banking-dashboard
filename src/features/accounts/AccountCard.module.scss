@@ -109,22 +109,9 @@
   }
 }
 
-.bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-2;
-  margin-top: auto;
-  padding-top: $space-2;
-
-  // Above the stretched link, so the eye button gets its own clicks.
-  button {
-    position: relative;
-    z-index: 1;
-  }
-}
-
 .balance {
+  margin-top: auto; // sits at the bottom when cards in a row differ in height
+  padding-top: $space-2;
   font-size: $font-xl;
   font-weight: 600;
   font-variant-numeric: tabular-nums;

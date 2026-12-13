@@ -162,6 +162,8 @@ Each entry: date, decision, why, and the trade-off when there is one.
 
 ## 2026-12-13 · Account cards: bank avatar, type badge, hidden balances
 
+**Replaced in part by** "One button for all balances" below: the per-card and totals eye buttons became one button for the page. The rest of this entry still applies.
+
 **Decision:** each account card shows a circle with the bank's initial, coloured per bank, a pill with the account type, a soft shadow and a small lift on hover. Balances, on the cards and in the totals, are hidden until the user presses the eye button beside them. The account name is the card's link, stretched over the whole card with `::after`; the eye button sits above it.
 
 **Why:**
@@ -196,3 +198,11 @@ Each entry: date, decision, why, and the trade-off when there is one.
 - **`404.html` fallback** over `HashRouter`: URLs stay clean and shareable. Pages answers a deep-link reload with HTTP status 404, but serves the app, which then shows the right page.
 
 **Trade-off:** in the demo, the mock data lives in the browser. A payment changes the balance only until the page reloads, and every visitor starts from the same fixtures.
+
+## 2026-12-13 · One button for all balances
+
+**Decision:** a single "Show balances" / "Hide balances" button next to the "Your accounts" title shows or hides every balance on the page: the account cards and the totals. `AccountsPage` holds the state and passes it down. Balances still start hidden, and a hidden amount is still not in the page. The button has visible text and the eye icon. It only appears when there are accounts.
+
+**Why:** one eye per card meant six buttons to reveal everything, and banking apps use one switch for the whole screen. As the page's only privacy control, it gets a text label instead of an icon-only button. The account name stays the card's stretched link: with no button inside the card any more, the reason is now that the link's name stays short ("Gold Card") instead of reading the whole card.
+
+**Trade-off:** there's no way to reveal just one account. The choice still resets when the user leaves the page, as before.

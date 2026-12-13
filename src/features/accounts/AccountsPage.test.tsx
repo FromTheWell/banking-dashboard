@@ -11,8 +11,8 @@ describe('AccountsPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/loading accounts/i)
   })
 
-  it('lists every account, with its balance hidden until revealed', async () => {
-    const { user } = renderApp('/')
+  it('lists every account, with balances hidden until revealed', async () => {
+    renderApp('/')
 
     const items = await screen.findAllByRole('listitem')
     expect(items).toHaveLength(accounts.length)
@@ -20,17 +20,39 @@ describe('AccountsPage', () => {
       screen.getByRole('heading', { name: 'Current Account' }),
     ).toBeInTheDocument()
     expect(screen.queryByText('€3,245.67')).not.toBeInTheDocument()
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
-
-    await user.click(
-      screen.getByRole('button', { name: 'Show Current Account balance' }),
+    expect(screen.getAllByText('Hidden')).toHaveLength(
+      // One per account, plus one per currency total.
+      accounts.length + new Set(accounts.map((a) => a.balance.currency)).size,
     )
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('shows and hides every balance with one button', async () => {
+    const { user } = renderApp('/')
+    await screen.findAllByRole('listitem')
+
+    await user.click(screen.getByRole('button', { name: 'Show balances' }))
 
     expect(screen.getByText('€3,245.67')).toBeInTheDocument()
-    // Only that card: the others stay hidden.
+    expect(screen.getByText('-€432.15')).toBeInTheDocument()
+    expect(screen.queryByText('Hidden')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Hide balances' }))
+
+    expect(screen.queryByText('€3,245.67')).not.toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Show Savings Account balance' }),
+      screen.getByRole('button', { name: 'Show balances' }),
     ).toBeInTheDocument()
+  })
+
+  it('shows the balances with the keyboard', async () => {
+    const { user } = renderApp('/')
+    const button = await screen.findByRole('button', { name: 'Show balances' })
+
+    button.focus()
+    await user.keyboard('{Enter}')
+
+    expect(screen.getByText('€3,245.67')).toBeInTheDocument()
   })
 
   it('shows the total balance per currency, with credit card debt subtracted', async () => {
@@ -38,9 +60,7 @@ describe('AccountsPage', () => {
 
     const totals = await screen.findByRole('region', { name: 'Total balance' })
     expect(totals).not.toHaveTextContent('15,703.52')
-    await user.click(
-      within(totals).getByRole('button', { name: 'Show total balance' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Show balances' }))
 
     // EUR: 3,245.67 + 12,890.00 - 432.15 (credit card).
     expect(within(totals).getByText('€15,703.52')).toBeInTheDocument()
@@ -58,6 +78,10 @@ describe('AccountsPage', () => {
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
     expect(
       screen.queryByRole('region', { name: 'Total balance' }),
+    ).not.toBeInTheDocument()
+    // Nothing to show or hide.
+    expect(
+      screen.queryByRole('button', { name: 'Show balances' }),
     ).not.toBeInTheDocument()
   })
 
