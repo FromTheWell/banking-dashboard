@@ -1,5 +1,6 @@
 import { CategorySchema } from '../../api/schemas'
 import type { SortOption, TransactionFilters } from '../../api/transactions'
+import { CATEGORY_LABELS } from './categoryLabels'
 import styles from './TransactionFiltersBar.module.scss'
 
 const SORT_LABELS: Record<SortOption, string> = {
@@ -38,7 +39,7 @@ export function TransactionFiltersBar({ filters, onChange }: Props) {
         <option value="">All categories</option>
         {CategorySchema.options.map((c) => (
           <option key={c} value={c}>
-            {c[0].toUpperCase() + c.slice(1)}
+            {CATEGORY_LABELS[c]}
           </option>
         ))}
       </select>

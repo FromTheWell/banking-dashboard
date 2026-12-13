@@ -1,5 +1,6 @@
 import type { Transaction } from '../../api/schemas'
 import { formatMoney } from '../../lib/money'
+import { CATEGORY_LABELS } from './categoryLabels'
 import styles from './TransactionTable.module.scss'
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -35,7 +36,7 @@ export function TransactionTable({ transactions, isUpdating = false }: Props) {
                 </time>
               </td>
               <td>{t.description}</td>
-              <td>{t.category}</td>
+              <td>{CATEGORY_LABELS[t.category]}</td>
               <td
                 className={`${styles.amount} ${incoming ? styles.incoming : styles.outgoing}`}
               >

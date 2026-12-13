@@ -45,6 +45,15 @@ describe('TransactionTable', () => {
     expect(screen.getByRole('cell', { name: '-€64.32' })).toBeInTheDocument()
   })
 
+  it('shows categories with their display labels', () => {
+    render(<TransactionTable transactions={transactions} />)
+
+    const [, ...bodyRows] = screen.getAllByRole('row')
+    expect(
+      bodyRows.map((row) => within(row).getAllByRole('cell')[2].textContent),
+    ).toEqual(['Salary', 'Groceries'])
+  })
+
   it('shows a readable date with a machine-readable datetime', () => {
     render(<TransactionTable transactions={transactions} />)
 
