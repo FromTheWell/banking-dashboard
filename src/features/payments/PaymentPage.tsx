@@ -5,6 +5,7 @@ import { useAccounts } from '../accounts/useAccounts'
 import { PaymentForm } from './PaymentForm'
 import { PaymentResult } from './PaymentResult'
 import { PaymentReview } from './PaymentReview'
+import { PaymentSteps } from './PaymentSteps'
 import { EMPTY_PAYMENT_FORM, type PaymentFormValues } from './paymentFormSchema'
 import { useCreatePayment } from './useCreatePayment'
 import styles from './PaymentPage.module.scss'
@@ -84,6 +85,8 @@ export function PaymentPage() {
       <h1>Make a payment</h1>
 
       <div className={styles.card}>
+        <PaymentSteps current={step.name} />
+
         {step.name === 'form' && (
           <PaymentForm
             accounts={accountsQuery.data}

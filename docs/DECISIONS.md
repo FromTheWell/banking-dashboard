@@ -178,3 +178,9 @@ Each entry: date, decision, why, and the trade-off when there is one.
 **Decision:** when sorted by date, the table has one `<tbody>` per day, headed by a `<th scope="rowgroup">` ("Today", "Yesterday", "12 December", or "12 December 2025" for another year), and drops the Date column. Sorted by amount, it stays one flat list with the Date column. Categories are coloured pills that always carry their text label. Rows get a background on hover.
 
 **Why:** day headings are how banking apps show history, and they only make sense in date order: by amount, the same day would appear in scattered groups. Days are the user's local days, so a payment at 23:30 counts on the day it happened for them. `groupByDay` merges all transactions of a day even if they arrive out of order, so group keys stay unique while the previous results show during a sort change. The category column on phones is now hidden by class, not by position, because the columns differ between the two layouts.
+
+## 2026-12-13 · Payment step indicator
+
+**Decision:** an ordered list "1 Details → 2 Review → 3 Done" sits above the payment form, review and result, with `aria-current="step"` on the current step and "(completed)" in hidden text on finished ones.
+
+**Why:** the user sees how far they are from paying, and that review comes before money moves. It's a list, not navigation: steps aren't links, and the buttons in each step move the user on.

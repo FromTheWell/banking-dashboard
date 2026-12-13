@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { server } from '../../mocks/server'
@@ -220,6 +220,33 @@ describe('PaymentPage', () => {
     ).toBeInTheDocument()
     expect(screen.queryByText(/you sent/i)).not.toBeInTheDocument()
     expect(screen.getByText('pay-pending-1')).toBeInTheDocument()
+  })
+
+  it('shows which step of the payment the user is on', async () => {
+    const { user } = renderApp('/payments/new?from=acc-001')
+    await screen.findByRole('combobox', { name: /from account/i })
+
+    const steps = () =>
+      within(screen.getByRole('list', { name: 'Payment steps' })).getAllByRole(
+        'listitem',
+      )
+    const currentStep = () =>
+      steps().filter((s) => s.getAttribute('aria-current') === 'step')
+
+    expect(steps()).toHaveLength(3)
+    expect(currentStep()).toHaveLength(1)
+    expect(currentStep()[0]).toHaveTextContent('Details')
+
+    await fillForm(user)
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await screen.findByRole('heading', { name: /check and confirm/i })
+    expect(currentStep()[0]).toHaveTextContent('Review')
+    expect(steps()[0]).toHaveTextContent('Details (completed)')
+
+    await user.click(screen.getByRole('button', { name: /confirm and pay/i }))
+    await screen.findByRole('heading', { name: 'Payment sent' })
+    expect(currentStep()[0]).toHaveTextContent('Done')
+    expect(steps()[1]).toHaveTextContent('Review (completed)')
   })
 
   it('omits the reference row when none was given', async () => {

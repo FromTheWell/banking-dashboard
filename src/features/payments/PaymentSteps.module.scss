@@ -1,0 +1,75 @@
+@use '../../styles/tokens' as *;
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: $space-1; // tight on phones: the three steps fit in 320 px
+  margin: 0 0 $space-6;
+  padding: 0;
+  list-style: none;
+  font-size: $font-sm;
+}
+
+.step {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: $space-1;
+  color: $color-text-muted;
+  white-space: nowrap;
+
+  @media (min-width: $bp-md) {
+    gap: $space-2;
+  }
+
+  // Line joining each step to the next; it stretches to fill the gap.
+  &:not(:last-child)::after {
+    content: '';
+    flex: 1;
+    min-width: $space-1;
+    height: 2px;
+    background: $color-border;
+  }
+
+  &:last-child {
+    flex: 0 0 auto;
+  }
+}
+
+.marker {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid $color-border;
+  border-radius: $radius-full;
+  background: $color-bg;
+  font-weight: 600;
+}
+
+.current {
+  color: $color-text;
+  font-weight: 600;
+
+  .marker {
+    color: $color-bg;
+    background: $color-primary;
+    border-color: $color-primary;
+  }
+}
+
+.completed {
+  color: $color-text;
+
+  .marker {
+    color: $color-primary;
+    border-color: $color-primary;
+  }
+
+  // The line after a finished step is filled in too.
+  &::after {
+    background: $color-primary;
+  }
+}
