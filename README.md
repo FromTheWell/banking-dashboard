@@ -1,12 +1,12 @@
 # Open Banking Dashboard
 
+**[Live demo](https://fromthewell.github.io/banking-dashboard/)** (mock data, no real bank connection)
+
 A React + TypeScript single-page app for viewing bank accounts and starting payments.
 
 Users can see their accounts and balances, search and filter transactions, and make a "pay by bank" payment with a review and consent step. Transaction detail is next. All data comes from a mocked REST API, so the app runs without any real bank connection.
 
 The goal is **clear, maintainable code over feature count**: a new team member should be able to understand any file quickly.
-
-> **Live demo:** https://fromthewell.github.io/banking-dashboard/ (mock data, no real bank connection).
 
 > **Status:** in progress. Accounts, transactions and pay by bank are built and tested. Transaction detail is next.
 
