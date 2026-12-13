@@ -148,7 +148,7 @@ src/
 
 ## Definition of done
  
-- [ ] `npm run lint`, `npm run test` and `npm run build` pass.
+- [ ] `npm run format:check`, `npm run lint`, `npm run test` and `npm run build` pass.
 - [ ] Loading, empty and error states exist for any new data view.
 - [ ] The change works with the keyboard and on a mobile-width screen.
 - [ ] New behaviour is covered by tests.
