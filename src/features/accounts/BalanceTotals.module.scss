@@ -1,0 +1,53 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.totals {
+  @include card;
+  margin-bottom: $space-6;
+}
+
+.heading {
+  font-size: $font-md;
+  color: $color-text-muted;
+}
+
+// One total per currency: stacked on phones, side by side from tablet width.
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  margin: $space-2 0;
+
+  @media (min-width: $bp-md) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: $space-6;
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+}
+
+.currency {
+  font-size: $font-sm;
+  font-weight: 600;
+  color: $color-text-muted;
+}
+
+.amount {
+  margin: 0;
+  font-size: $font-xl;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.negative {
+  color: $color-danger;
+}
+
+.note {
+  font-size: $font-sm;
+  color: $color-text-muted;
+}

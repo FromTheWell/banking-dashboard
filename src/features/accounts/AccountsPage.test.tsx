@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { accounts } from '../../mocks/data'
@@ -23,6 +23,16 @@ describe('AccountsPage', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
+  it('shows the total balance per currency, with credit card debt subtracted', async () => {
+    renderApp('/')
+
+    const totals = await screen.findByRole('region', { name: 'Total balance' })
+    // EUR: 3,245.67 + 12,890.00 - 432.15 (credit card).
+    expect(within(totals).getByText('€15,703.52')).toBeInTheDocument()
+    expect(within(totals).getByText('US$1,520.40')).toBeInTheDocument()
+    expect(within(totals).getByText('£2,310.55')).toBeInTheDocument()
+  })
+
   it('shows an empty state when no accounts are connected', async () => {
     server.use(http.get('/api/accounts', () => HttpResponse.json([])))
     renderApp('/')
@@ -31,6 +41,9 @@ describe('AccountsPage', () => {
       await screen.findByText(/haven't connected any accounts/i),
     ).toBeInTheDocument()
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('region', { name: 'Total balance' }),
+    ).not.toBeInTheDocument()
   })
 
   it('shows an error without technical details, and recovers on retry', async () => {

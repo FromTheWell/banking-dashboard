@@ -1,4 +1,5 @@
 import { AccountCard } from './AccountCard'
+import { BalanceTotals } from './BalanceTotals'
 import { useAccounts } from './useAccounts'
 import styles from './AccountsPage.module.scss'
 
@@ -25,13 +26,16 @@ export function AccountsPage() {
       )}
 
       {query.isSuccess && query.data.length > 0 && (
-        <ul className={styles.grid}>
-          {query.data.map((account) => (
-            <li key={account.id}>
-              <AccountCard account={account} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <BalanceTotals accounts={query.data} />
+          <ul className={styles.grid}>
+            {query.data.map((account) => (
+              <li key={account.id}>
+                <AccountCard account={account} />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </main>
   )

@@ -145,3 +145,11 @@ Each entry: date, decision, why, and the trade-off when there is one.
 **Decision:** a sticky white header with the bank icon and "Open Banking Dashboard", linking home, on every page. The page background is a very light grey (`$color-bg-page: #f5f7fa`) and content sits on white cards: the account cards, the transaction filters, the transaction results, and the payment steps. Cards use one `card` mixin.
 
 **Why:** the app looked like a set of loose pages; a persistent header and white panels on grey make it read as one product, and separate content areas without extra lines. `position: sticky` rather than `fixed`, because it stays at the top while scrolling without offsetting every page by the header's height. `scroll-padding-top` (from `$header-height`) keeps focused or scrolled-to elements from hiding under it. The header and content share `$content-max-width`, so the brand lines up with the page titles. The header's text is a link, not a heading: each page keeps its own `<h1>`.
+
+## 2026-12-13 · Total balance per currency, never converted
+
+**Decision:** the accounts page shows one total per currency (`totalsByCurrency`, a pure function in the accounts feature), in the order each currency first appears. Credit card balances are negative, so debt lowers the total. A note under the totals says so.
+
+**Why:** adding EUR to USD needs an exchange rate, a date and a source, and a made-up rate would show a number that looks exact but isn't. Per-currency totals are always correct. Totals are computed during render from the cached accounts query, not stored.
+
+**Trade-off:** there's no single "net worth" figure. That would need a rates API and a clear "converted at … on …" label.
