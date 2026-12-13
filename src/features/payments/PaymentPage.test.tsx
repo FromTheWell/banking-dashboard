@@ -189,6 +189,39 @@ describe('PaymentPage', () => {
     expect(await screen.findByText('Acme Ltd – Rent')).toBeInTheDocument()
   })
 
+  it('says the payment is pending, not sent, when the bank has not settled it yet', async () => {
+    server.use(
+      http.post(PAYMENTS_URL, () =>
+        HttpResponse.json(
+          {
+            id: 'pay-pending-1',
+            status: 'pending',
+            createdAt: '2026-12-13T10:00:00Z',
+          },
+          { status: 202 },
+        ),
+      ),
+    )
+    const { user } = renderApp('/payments/new?from=acc-001')
+    await screen.findByRole('combobox', { name: /from account/i })
+
+    await fillForm(user)
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(
+      await screen.findByRole('button', { name: /confirm and pay/i }),
+    )
+
+    const heading = await screen.findByRole('heading', {
+      name: 'Payment pending',
+    })
+    expect(heading).toHaveFocus()
+    expect(
+      screen.getByText(/processing your payment of €25.50 to Acme Ltd/i),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/you sent/i)).not.toBeInTheDocument()
+    expect(screen.getByText('pay-pending-1')).toBeInTheDocument()
+  })
+
   it('omits the reference row when none was given', async () => {
     const { user } = renderApp('/payments/new?from=acc-001')
     await screen.findByRole('combobox', { name: /from account/i })

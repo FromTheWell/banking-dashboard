@@ -12,15 +12,26 @@ export function PaymentResult({ draft, payment, onNewPayment }: Props) {
   // Move focus to the result so screen reader users hear the outcome.
   useEffect(() => headingRef.current?.focus(), [])
 
+  const amount = formatMoney(draft.request.amount)
+  const payee = draft.request.payeeName
+
   return (
     <section aria-labelledby="result-heading">
       <h2 id="result-heading" ref={headingRef} tabIndex={-1}>
-        Payment sent
+        {payment.status === 'pending' ? 'Payment pending' : 'Payment sent'}
       </h2>
-      <p>
-        You sent {formatMoney(draft.request.amount)} to{' '}
-        {draft.request.payeeName}.
-      </p>
+      {payment.status === 'pending' ? (
+        // Don't say the money has moved until the bank confirms it.
+        <p>
+          Your bank is processing your payment of {amount} to {payee}. It can
+          take a few minutes to show on your account. Don't pay again: this
+          payment is already on its way.
+        </p>
+      ) : (
+        <p>
+          You sent {amount} to {payee}.
+        </p>
+      )}
       <p>
         Payment reference: <code>{payment.id}</code>
       </p>

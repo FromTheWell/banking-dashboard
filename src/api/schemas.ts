@@ -52,7 +52,8 @@ export type Transaction = z.infer<typeof TransactionSchema>
 
 export const PaymentSchema = z.object({
   id: z.string().min(1),
-  status: z.enum(['completed']),
+  // 'pending': accepted, but the bank hasn't settled it yet (see docs/DECISIONS.md).
+  status: z.enum(['pending', 'completed']),
   createdAt: z.iso.datetime(),
 })
 

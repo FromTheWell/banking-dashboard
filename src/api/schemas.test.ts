@@ -3,6 +3,7 @@ import { accounts, transactions } from '../mocks/data'
 import {
   AccountsSchema,
   MoneySchema,
+  PaymentSchema,
   TransactionSchema,
   TransactionsSchema,
 } from './schemas'
@@ -63,6 +64,27 @@ describe('TransactionSchema', () => {
   it('rejects an empty description', () => {
     expect(
       TransactionSchema.safeParse({ ...valid, description: '' }).success,
+    ).toBe(false)
+  })
+})
+
+describe('PaymentSchema', () => {
+  const valid = {
+    id: 'pay-1',
+    status: 'completed',
+    createdAt: '2026-12-13T10:00:00Z',
+  }
+
+  it('accepts completed and pending payments', () => {
+    expect(PaymentSchema.safeParse(valid).success).toBe(true)
+    expect(
+      PaymentSchema.safeParse({ ...valid, status: 'pending' }).success,
+    ).toBe(true)
+  })
+
+  it('rejects an unknown status', () => {
+    expect(
+      PaymentSchema.safeParse({ ...valid, status: 'rejected' }).success,
     ).toBe(false)
   })
 })

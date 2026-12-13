@@ -107,6 +107,8 @@ export const handlers = [
       },
     })
 
+    // The mock settles every payment instantly. A real bank answers 'pending'
+    // first and settles later; the client then shows the pending result.
     const payment: Payment = {
       id: `pay-${crypto.randomUUID()}`,
       status: 'completed',

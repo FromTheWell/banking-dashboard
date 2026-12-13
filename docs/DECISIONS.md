@@ -123,3 +123,19 @@ Each entry: date, decision, why, and the trade-off when there is one.
 **Decision:** decisions are recorded here, and `AGENTS.md` requires an entry for every significant change.
 
 **Why:** the reasoning behind the code stays with the code, for anyone reading or changing it.
+
+## 2026-12-13 · Pending payments
+
+**Decision:** a payment's `status` can be `pending` or `completed`. The result screen says "Payment pending" for a pending payment, and only says "Payment sent" once it's completed. The mock still completes every payment instantly; a test with a one-off handler covers the pending screen.
+
+**Why:** with real banks, a payment is rarely final when it's created. The user usually approves it in their bank's app first (strong customer authentication), then the bank processes it, which can take seconds or longer. Before this change a `pending` response would have failed validation and shown a generic error, even though the payment was on its way, and telling the user "sent" before the bank confirms would be untrue.
+
+**In production** the pending state needs more than a message:
+
+- **Follow the status.** Add `GET /payments/:id` and poll it with TanStack Query's `refetchInterval`, backing off (for example 2 s, then 5 s, then 10 s) and stopping at a final status. Better still, the backend receives the bank's webhooks and pushes the change to the browser (server-sent events or a WebSocket), with polling as the fallback.
+- **More statuses.** `pending → completed`, or `rejected` / `failed`. A rejection says in plain words that no money moved. Trying again is a new payment, with a new idempotency key; nothing is resubmitted automatically.
+- **Give up waiting gracefully.** After a couple of minutes, stop polling and say the payment is still being processed and will show on the account when it's done, instead of leaving a spinner.
+- **Survive a reload.** Put the payment id in the URL (`/payments/:id`) so the status page can be reopened, instead of keeping it only in memory.
+- **Balances.** Show the payment as a pending transaction, separate from booked ones, as banks do, and only treat the balance as changed once the payment completes.
+
+**Trade-off:** the demo never shows the pending screen on its own, because the mock settles instantly. Making the mock pend and settle later would mean building the status endpoint and polling now, before a real API defines how statuses work.
