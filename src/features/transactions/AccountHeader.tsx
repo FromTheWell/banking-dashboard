@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import type { Account } from '../../api/schemas'
 import { ACCOUNT_TYPE_LABELS } from '../../lib/accountTypes'
-import { maskIban } from '../../lib/iban'
+import { formatIban, maskIban } from '../../lib/iban'
 import { formatMoney } from '../../lib/money'
+import { CopyButton } from '../../components/CopyButton'
 import styles from './AccountHeader.module.scss'
 
 // `account` is undefined while the accounts list loads: show the title and action only.
@@ -20,9 +21,17 @@ export function AccountHeader({ accountId, account }: Props) {
         </h1>
         {account && (
           <>
-            <span className={styles.meta}>
-              {ACCOUNT_TYPE_LABELS[account.type]} · {maskIban(account.iban)}
-            </span>
+            <div className={styles.ibanRow}>
+              <span className={styles.meta}>
+                {ACCOUNT_TYPE_LABELS[account.type]} · {maskIban(account.iban)}
+              </span>
+              {/* The screen stays masked; the clipboard gets the full IBAN,
+                  which is what the user needs to share to receive money. */}
+              <CopyButton
+                text={formatIban(account.iban)}
+                label="Copy full IBAN"
+              />
+            </div>
             <p className={styles.balance}>
               <span className={styles.label}>Balance</span>
               <span

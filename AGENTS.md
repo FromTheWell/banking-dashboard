@@ -48,7 +48,7 @@ src/
     accounts/       # components, hooks and tests for accounts
     transactions/   # list, filters, detail
     payments/       # payment form and consent step
-  components/       # shared, presentational UI (Button, Table, Spinner, ErrorState, EmptyState)
+  components/       # reused, presentational UI (CopyButton, MaskedMoney, ...)
   hooks/            # shared hooks (e.g. useDebounce)
   lib/              # pure helpers (money formatting, dates)
   styles/           # Sass tokens, mixins, global styles
@@ -58,7 +58,8 @@ src/
 ```
  
 - Organise by **feature**. Code used by one feature lives inside that feature.
-- Move something to `components/`, `hooks/` or `lib/` only when a second feature needs it.
+- **A component used in more than one place goes in `components/`**, even when both places are in the same feature. Move it there, with its styles and tests, as soon as the second use appears, and keep it presentational: data comes in through props.
+- Hooks and helpers move to `hooks/` or `lib/` only when a second feature needs them.
 - Tests live next to the file they test: `TransactionList.tsx` → `TransactionList.test.tsx`.
  
 ## Code conventions

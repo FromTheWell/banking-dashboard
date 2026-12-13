@@ -1,5 +1,5 @@
 import type { Account } from '../../api/schemas'
-import { MaskedMoney } from './MaskedMoney'
+import { MaskedMoney } from '../../components/MaskedMoney'
 import { totalsByCurrency } from './totalsByCurrency'
 import styles from './BalanceTotals.module.scss'
 

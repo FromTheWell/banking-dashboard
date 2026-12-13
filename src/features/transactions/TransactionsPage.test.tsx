@@ -80,6 +80,20 @@ describe('TransactionsPage', () => {
     expect(screen.queryByText(/ES91/)).not.toBeInTheDocument()
   })
 
+  it('copies the full IBAN while showing it masked', async () => {
+    const { user } = renderApp('/accounts/acc-001')
+    await screen.findByRole('heading', { level: 1, name: 'Current Account' })
+
+    await user.click(screen.getByRole('button', { name: 'Copy full IBAN' }))
+
+    expect(await navigator.clipboard.readText()).toBe(
+      'ES91 0000 0000 0000 0000 1234',
+    )
+    expect(screen.getByRole('status')).toHaveTextContent('Copied')
+    // The page itself still shows only the last 4 characters.
+    expect(screen.queryByText(/ES91/)).not.toBeInTheDocument()
+  })
+
   it('links back to the accounts list', async () => {
     const { user } = renderApp('/accounts/acc-001')
 

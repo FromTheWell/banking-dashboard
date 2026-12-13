@@ -8,6 +8,8 @@ Each entry: date, decision, why, and the trade-off when there is one.
 
 ## 2026-12-11 · Organise code by feature
 
+**Replaced in part by** "Reused components go in `components/`" below: components now move on their second use, even within one feature. Hooks and helpers still follow this entry.
+
 **Decision:** `src/features/<feature>/` holds a feature's components, hooks, styles and tests together. Code moves to `components/`, `hooks/` or `lib/` only once a second feature needs it.
 
 **Replaced in part by** "Reused components go in `components/`" below: for components, a second use anywhere is now enough. Hooks and helpers still follow this entry.
@@ -228,3 +230,25 @@ Each entry: date, decision, why, and the trade-off when there is one.
 **Decision:** `renderApp` wraps the app in `<StrictMode>`, as `main.tsx` does. The jsdom stand-in for `<dialog>` fires its `close` event after `close()` returns, as browsers do, instead of during it.
 
 **Why:** the detail panel closed itself straight after opening in the dev server, and every test passed. StrictMode runs effects, their cleanup, then the effects again. The cleanup's `dialog.close()` queued a `close` event that arrived once the panel was open again, and was taken for the user closing it. With both changes the tests failed the same way, before the fix: only a `close` event on a dialog that is still closed counts.
+
+## 2026-12-13 · Copy your own IBAN, keep it masked on screen
+
+**Decision:** the account header has the same copy button as the transaction detail, next to the masked IBAN. It copies the full IBAN, grouped in fours. The screen keeps showing `•••• 1234`, and the button is named "Copy full IBAN".
+
+**Why:** sharing your IBAN to receive money is a common task, and a masked IBAN is useless on the clipboard. Copying doesn't put the number on screen, so the masking decision still holds. The button's name says what it copies, since the user can't see it.
+
+**Trade-off:** the user can't check the copied IBAN before pasting it. Showing it in full on demand would be the next step if that matters.
+
+## 2026-12-13 · Reused components go in `components/`
+
+**Decision:** a component used in more than one place lives in `src/components/`, even when both uses are in the same feature. It moves there, with its styles, as soon as the second use appears. `CopyButton` (account header and transaction detail) and `MaskedMoney` (account cards and balance totals) moved. Hooks and helpers keep the earlier rule: they move to `hooks/` or `lib/` when a second feature needs them. The rule is in `AGENTS.md`.
+
+**Why:** a reused component is a building block, not part of one screen. Keeping building blocks in one folder makes them easy to find and reuse, and makes clear that they take data through props and don't fetch anything. Waiting for a second *feature* left reusable pieces hidden inside the feature that happened to need them first.
+
+**Trade-off:** a component can move twice: into a feature, then out on its second use. Moving one is cheap (`git mv` and an import path), and the folder only holds what is actually reused.
+
+## 2026-12-13 · Reused components go in `components/`
+
+**Decision:** a component used in more than one place moves to `src/components/`, with its styles and tests, as soon as the second use appears, even when both uses are in the same feature. It stays presentational: data comes in through props. Hooks and helpers still move to `hooks/` or `lib/` only when a second feature needs them. `MaskedMoney` (account cards and totals) and `CopyButton` (transaction detail and account header) moved there.
+
+**Why:** a component used twice is already shared UI. Keeping reusable pieces in one folder makes them easy to find before someone writes a second copy. Being presentational keeps them reusable: they don't fetch data or know which feature uses them.

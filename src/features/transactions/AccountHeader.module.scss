@@ -28,6 +28,14 @@
   font-size: $font-sm;
 }
 
+// Type and masked IBAN, then the copy button and its "Copied" message.
+.ibanRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 $space-1;
+}
+
 .balance {
   display: flex;
   flex-direction: column;

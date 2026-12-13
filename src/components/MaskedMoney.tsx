@@ -1,5 +1,5 @@
-import type { Money } from '../../api/schemas'
-import { formatMoney } from '../../lib/money'
+import type { Money } from '../api/schemas'
+import { formatMoney } from '../lib/money'
 import styles from './MaskedMoney.module.scss'
 
 // Shown blurred in place of a hidden amount: same currency and a typical

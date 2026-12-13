@@ -3,7 +3,7 @@ import type { Account } from '../../api/schemas'
 import { ACCOUNT_TYPE_LABELS } from '../../lib/accountTypes'
 import { maskIban } from '../../lib/iban'
 import { bankColorIndex, bankInitial } from './bankAvatar'
-import { MaskedMoney } from './MaskedMoney'
+import { MaskedMoney } from '../../components/MaskedMoney'
 import styles from './AccountCard.module.scss'
 
 // balanceShown comes from the page's "Show balances" button.

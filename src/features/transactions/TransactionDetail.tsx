@@ -1,7 +1,7 @@
 import type { Transaction } from '../../api/schemas'
 import { formatIban } from '../../lib/iban'
 import { formatMoney } from '../../lib/money'
-import { CopyButton } from './CopyButton'
+import { CopyButton } from '../../components/CopyButton'
 import { formatDateTime } from './formatDateTime'
 import styles from './TransactionDetail.module.scss'
 
