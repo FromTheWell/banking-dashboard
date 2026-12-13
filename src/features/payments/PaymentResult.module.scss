@@ -1,0 +1,15 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+// Same layout as the review step's actions: spaced apart, wrapping on narrow
+// screens instead of overflowing.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+}
+
+// A link (it navigates), styled as the secondary action beside the button.
+.back {
+  @include button-secondary;
+}

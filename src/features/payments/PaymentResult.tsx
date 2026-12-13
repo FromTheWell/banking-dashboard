@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { Payment } from '../../api/schemas'
 import { formatMoney } from '../../lib/money'
 import type { PaymentDraft } from './PaymentPage'
+import styles from './PaymentResult.module.scss'
 
 type Props = { draft: PaymentDraft; payment: Payment; onNewPayment: () => void }
 
@@ -35,10 +36,14 @@ export function PaymentResult({ draft, payment, onNewPayment }: Props) {
       <p>
         Payment reference: <code>{payment.id}</code>
       </p>
-      <Link to={`/accounts/${draft.account.id}`}>Back to account</Link>{' '}
-      <button type="button" onClick={onNewPayment}>
-        Make another payment
-      </button>
+      <div className={styles.actions}>
+        <Link to={`/accounts/${draft.account.id}`} className={styles.back}>
+          Back to account
+        </Link>
+        <button type="button" onClick={onNewPayment}>
+          Make another payment
+        </button>
+      </div>
     </section>
   )
 }
