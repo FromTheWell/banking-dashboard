@@ -29,7 +29,8 @@
   }
 }
 
-.amount {
+// Scoped to .table so it outranks `.table th, .table td { text-align: left }`.
+.table .amount {
   text-align: right;
   font-variant-numeric: tabular-nums; // digits line up in the column
   white-space: nowrap;
@@ -47,5 +48,11 @@
   .table th:nth-child(3),
   .table td:nth-child(3) {
     display: none;
+  }
+
+  // Tighter cells so date, description and amount fit a phone-width card.
+  .table th,
+  .table td {
+    padding-inline: $space-2;
   }
 }
