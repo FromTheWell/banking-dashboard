@@ -83,38 +83,40 @@ export function PaymentPage() {
       )}
       <h1>Make a payment</h1>
 
-      {step.name === 'form' && (
-        <PaymentForm
-          accounts={accountsQuery.data}
-          values={values}
-          onChange={setValues}
-          onSubmit={goToReview}
-        />
-      )}
+      <div className={styles.card}>
+        {step.name === 'form' && (
+          <PaymentForm
+            accounts={accountsQuery.data}
+            values={values}
+            onChange={setValues}
+            onSubmit={goToReview}
+          />
+        )}
 
-      {step.name === 'review' && (
-        <PaymentReview
-          draft={step.draft}
-          isSubmitting={mutation.isPending}
-          error={mutation.error}
-          onEdit={() => setStep({ name: 'form' })}
-          onConfirm={() => confirm(step.draft)}
-        />
-      )}
+        {step.name === 'review' && (
+          <PaymentReview
+            draft={step.draft}
+            isSubmitting={mutation.isPending}
+            error={mutation.error}
+            onEdit={() => setStep({ name: 'form' })}
+            onConfirm={() => confirm(step.draft)}
+          />
+        )}
 
-      {step.name === 'done' && (
-        <PaymentResult
-          draft={step.draft}
-          payment={step.payment}
-          onNewPayment={() => {
-            setValues({
-              ...EMPTY_PAYMENT_FORM,
-              fromAccountId: step.draft.account.id,
-            })
-            setStep({ name: 'form' })
-          }}
-        />
-      )}
+        {step.name === 'done' && (
+          <PaymentResult
+            draft={step.draft}
+            payment={step.payment}
+            onNewPayment={() => {
+              setValues({
+                ...EMPTY_PAYMENT_FORM,
+                fromAccountId: step.draft.account.id,
+              })
+              setStep({ name: 'form' })
+            }}
+          />
+        )}
+      </div>
     </main>
   )
 }

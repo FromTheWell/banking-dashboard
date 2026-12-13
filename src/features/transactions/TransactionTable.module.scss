@@ -17,6 +17,11 @@
     font-weight: 600;
   }
 
+  // Keep "12 Dec 2026" on one line; the description wraps instead.
+  time {
+    white-space: nowrap;
+  }
+
   // Dim the table while new results load (keepPreviousData).
   &[aria-busy='true'] {
     opacity: 0.6;

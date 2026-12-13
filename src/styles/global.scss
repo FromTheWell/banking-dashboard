@@ -7,6 +7,11 @@
   box-sizing: border-box;
 }
 
+// Keep focused and scrolled-to elements clear of the sticky header.
+html {
+  scroll-padding-top: $header-height;
+}
+
 body {
   margin: 0;
   font-family:
@@ -16,12 +21,12 @@ body {
     Roboto,
     sans-serif;
   color: $color-text;
-  background: $color-bg;
+  background: $color-bg-page;
   line-height: 1.5;
 }
 
 main {
-  max-width: 1100px;
+  max-width: $content-max-width;
   margin: 0 auto;
   padding: $space-6 $space-4;
 }

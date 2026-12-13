@@ -1,0 +1,39 @@
+@use './styles/tokens' as *;
+
+// Stays at the top while the page scrolls.
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: $color-bg;
+  border-bottom: 1px solid $color-border;
+}
+
+// Same width as the page content, so the brand lines up with the titles.
+.inner {
+  display: flex;
+  align-items: center;
+  max-width: $content-max-width;
+  min-height: $header-height;
+  margin: 0 auto;
+  padding: 0 $space-4;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  color: $color-text;
+  font-size: $font-lg;
+  font-weight: 700;
+
+  &:hover {
+    color: $color-text;
+    text-decoration: none;
+  }
+
+  img {
+    width: $space-6;
+    height: $space-6;
+  }
+}

@@ -60,6 +60,26 @@
   }
 }
 
+// White panel on the grey page background.
+@mixin card {
+  background: $color-bg;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $space-4;
+
+  @media (min-width: $bp-md) {
+    padding: $space-6;
+  }
+
+  // The card's padding is the spacing: no extra margin at the edges.
+  > :first-child {
+    margin-top: 0;
+  }
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
 // Small "← Back to …" link above a page title.
 @mixin back-link {
   display: inline-block;

@@ -7,9 +7,7 @@
   display: grid;
   gap: $space-1 $space-4;
   margin-bottom: $space-6;
-  padding: $space-4;
-  border: 1px solid $color-border;
-  border-radius: $radius-md;
+  @include card;
 
   label {
     font-weight: 600;

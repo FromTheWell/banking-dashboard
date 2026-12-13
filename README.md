@@ -21,6 +21,7 @@ Across every view:
 
 - Loading, empty and error states, with a retry on error.
 - Keyboard accessible with a visible focus style, mobile-first, WCAG AA contrast.
+- A sticky header with the product name, and content on white cards over a light grey background.
 - One consistent look: solid blue buttons for the main action, outlined for the secondary one, and the same field style in every form.
 - Error messages in plain language; status codes and server error codes are never shown.
 

@@ -8,7 +8,8 @@ $space-6: 1.5rem;
 // Colours
 $color-text: #1a1d23;
 $color-text-muted: #5b6270;
-$color-bg: #ffffff;
+$color-bg: #ffffff; // cards, header, fields
+$color-bg-page: #f5f7fa; // page background behind the cards
 $color-border: #dfe3ea;
 $color-primary: #3446d4;
 $color-primary-hover: #2a38ab;
@@ -24,6 +25,11 @@ $font-xl: 1.5rem;
 
 // Shape
 $radius-md: 8px;
+
+// Layout
+$content-max-width: 1100px;
+$header-height: 3.5rem;
+$narrow-content-width: 35rem; // single-column pages such as the payment flow
 
 // Breakpoints (mobile-first: use with min-width)
 $bp-md: 768px;

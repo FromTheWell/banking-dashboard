@@ -46,38 +46,40 @@ export function TransactionsPage() {
 
       <TransactionFiltersBar filters={filters} onChange={setFilter} />
 
-      {query.isPending && <p role="status">Loading transactions…</p>}
+      <div className={styles.results}>
+        {query.isPending && <p role="status">Loading transactions…</p>}
 
-      {query.isError && (
-        <div role="alert">
-          <p>We couldn't load your transactions.</p>
-          <button type="button" onClick={() => query.refetch()}>
-            Try again
-          </button>
-        </div>
-      )}
+        {query.isError && (
+          <div role="alert">
+            <p>We couldn't load your transactions.</p>
+            <button type="button" onClick={() => query.refetch()}>
+              Try again
+            </button>
+          </div>
+        )}
 
-      {query.isSuccess && query.data.length === 0 && (
-        <div>
-          {hasActiveFilters ? (
-            <>
-              <p>No transactions match your filters.</p>
-              <button type="button" onClick={clearFilters}>
-                Clear filters
-              </button>
-            </>
-          ) : (
-            <p>No transactions yet.</p>
-          )}
-        </div>
-      )}
+        {query.isSuccess && query.data.length === 0 && (
+          <div>
+            {hasActiveFilters ? (
+              <>
+                <p>No transactions match your filters.</p>
+                <button type="button" onClick={clearFilters}>
+                  Clear filters
+                </button>
+              </>
+            ) : (
+              <p>No transactions yet.</p>
+            )}
+          </div>
+        )}
 
-      {query.isSuccess && query.data.length > 0 && (
-        <TransactionTable
-          transactions={query.data}
-          isUpdating={query.isPlaceholderData}
-        />
-      )}
+        {query.isSuccess && query.data.length > 0 && (
+          <TransactionTable
+            transactions={query.data}
+            isUpdating={query.isPlaceholderData}
+          />
+        )}
+      </div>
     </main>
   )
 }

@@ -19,6 +19,12 @@
   }
 }
 
+// Loading, error, empty and the table share one card.
+.results {
+  @include card;
+  overflow-x: auto; // a wide table scrolls inside the card, not the page
+}
+
 // The main action on the page, so it looks like a button.
 .action {
   @include button-primary;

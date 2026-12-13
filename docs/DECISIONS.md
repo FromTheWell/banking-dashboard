@@ -139,3 +139,9 @@ Each entry: date, decision, why, and the trade-off when there is one.
 - **Balances.** Show the payment as a pending transaction, separate from booked ones, as banks do, and only treat the balance as changed once the payment completes.
 
 **Trade-off:** the demo never shows the pending screen on its own, because the mock settles instantly. Making the mock pend and settle later would mean building the status endpoint and polling now, before a real API defines how statuses work.
+
+## 2026-12-13 · App header and content on cards
+
+**Decision:** a sticky white header with the bank icon and "Open Banking Dashboard", linking home, on every page. The page background is a very light grey (`$color-bg-page: #f5f7fa`) and content sits on white cards: the account cards, the transaction filters, the transaction results, and the payment steps. Cards use one `card` mixin.
+
+**Why:** the app looked like a set of loose pages; a persistent header and white panels on grey make it read as one product, and separate content areas without extra lines. `position: sticky` rather than `fixed`, because it stays at the top while scrolling without offsetting every page by the header's height. `scroll-padding-top` (from `$header-height`) keeps focused or scrolled-to elements from hiding under it. The header and content share `$content-max-width`, so the brand lines up with the page titles. The header's text is a link, not a heading: each page keeps its own `<h1>`.
