@@ -11,7 +11,7 @@ function App() {
         <div className={styles.inner}>
           <Link to="/" className={styles.brand}>
             {/* Decorative: the link's name comes from the text. */}
-            <img src="/favicon.svg" alt="" />
+            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
             Open Banking Dashboard
           </Link>
         </div>

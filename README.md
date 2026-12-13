@@ -6,6 +6,8 @@ Users can see their accounts and balances, search and filter transactions, and m
 
 The goal is **clear, maintainable code over feature count**: a new team member should be able to understand any file quickly.
 
+> **Live demo:** https://fromthewell.github.io/banking-dashboard/ (mock data, no real bank connection).
+
 > **Status:** in progress. Accounts, transactions and pay by bank are built and tested. Transaction detail is next.
 
 ## Features
@@ -64,6 +66,22 @@ The dev server runs at http://localhost:5173.
 | `npm run format:check` | Check formatting without changing files |
 | `npm run test` | Run Vitest once |
 | `npm run test:watch` | Run Vitest in watch mode |
+
+## CI/CD
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request:
+
+1. **Checks:** `npm ci`, then `format:check`, `lint`, `test` and `build`, the same checks `AGENTS.md` requires before a change is done.
+2. **Deploy:** on `master` only, once the checks pass, it builds the demo and publishes it to GitHub Pages.
+
+The demo build differs from a normal `npm run build` in two ways:
+
+- `--base=/<repo>/`, because Pages serves the site from a subfolder. The router reads the same base path.
+- `VITE_ENABLE_MOCKS=true`, because Pages has no API. The mock API (MSW) then runs in the browser, as in dev. Without the flag, production builds leave the mocks out.
+
+It also copies `index.html` to `404.html`, so a reload on a deep link such as `/accounts/acc-001` still opens the app.
+
+**One-time setup:** in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**.
 
 ## Project structure
 

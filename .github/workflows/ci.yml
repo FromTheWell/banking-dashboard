@@ -1,0 +1,89 @@
+# Runs the checks from AGENTS.md on every push and pull request,
+# and publishes the demo to GitHub Pages when master passes them.
+name: CI/CD
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege by default; the deploy job asks for what it needs.
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels its older run. Runs on master are
+# never cancelled, so a deployment isn't stopped halfway.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Format, lint, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm run test
+
+      # The normal production build, without the mock API.
+      - name: Type-check and build
+        run: npm run build
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: checks
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write # publish the site
+      id-token: write # prove to Pages that this workflow is the one deploying
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # The site is served from /<repo>/, and Pages has no API, so this build
+      # sets the base path and turns on the in-browser mock API.
+      - name: Build the demo
+        run: npm run build -- --base=/${{ github.event.repository.name }}/
+        env:
+          VITE_ENABLE_MOCKS: 'true'
+
+      # Pages serves 404.html for unknown paths. As a copy of the app, it lets
+      # the router handle deep links such as /accounts/acc-001 on reload.
+      - name: Add the single-page app fallback
+        run: cp dist/index.html dist/404.html
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

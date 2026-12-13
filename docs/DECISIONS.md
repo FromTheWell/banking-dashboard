@@ -184,3 +184,15 @@ Each entry: date, decision, why, and the trade-off when there is one.
 **Decision:** an ordered list "1 Details → 2 Review → 3 Done" sits above the payment form, review and result, with `aria-current="step"` on the current step and "(completed)" in hidden text on finished ones.
 
 **Why:** the user sees how far they are from paying, and that review comes before money moves. It's a list, not navigation: steps aren't links, and the buttons in each step move the user on.
+
+## 2026-12-13 · CI with GitHub Actions, demo on GitHub Pages
+
+**Decision:** one workflow (`.github/workflows/ci.yml`) runs `format:check`, `lint`, `test` and `build` on every push and pull request. On `master`, once they pass, a second job builds the demo and deploys it to GitHub Pages with the official Pages actions. The demo build passes `--base=/<repo>/` on the command line, sets `VITE_ENABLE_MOCKS=true` so the mock API runs in the browser, and copies `index.html` to `404.html`. The router's `basename`, the mock service worker's URL and the header logo read `import.meta.env.BASE_URL`.
+
+**Why:**
+- **The checks match `AGENTS.md`**, so "done" means the same thing locally and in CI. A pull request can't hide a failing check.
+- **Mocks behind a flag:** Pages only serves static files, so without the mock API every view would show its error state. A normal `npm run build` still leaves the mocks out, ready for a real API.
+- **`--base` on the command line**, not in `vite.config.ts`: the base path is a fact about where this build is hosted, not about the app, and local builds stay at `/`.
+- **`404.html` fallback** over `HashRouter`: URLs stay clean and shareable. Pages answers a deep-link reload with HTTP status 404, but serves the app, which then shows the right page.
+
+**Trade-off:** in the demo, the mock data lives in the browser. A payment changes the balance only until the page reloads, and every visitor starts from the same fixtures.
