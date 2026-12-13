@@ -36,6 +36,7 @@ Across every view:
 | Styling | Sass with CSS Modules and shared design tokens |
 | Testing | Vitest, React Testing Library, user-event, jest-dom, MSW |
 | Linting | ESLint (typescript-eslint, react-hooks); jsx-a11y planned, see below |
+| Formatting | Prettier |
 
 **jsx-a11y is not installed yet.** Its latest release (6.10.2) supports ESLint 9 at most, and this project uses ESLint 10. It will be added once a release supports ESLint 10, without forcing the install (`--legacy-peer-deps`, `--force`) or downgrading ESLint. Until then, accessibility is checked in tests, which query elements by role, label and accessible name.
 
@@ -58,6 +59,8 @@ The dev server runs at http://localhost:5173.
 | `npm run build` | Type-check and build for production into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run ESLint |
+| `npm run format` | Format all files with Prettier |
+| `npm run format:check` | Check formatting without changing files |
 | `npm run test` | Run Vitest once |
 | `npm run test:watch` | Run Vitest in watch mode |
 
@@ -98,4 +101,4 @@ Code is organised by feature. Something moves to `components/`, `hooks/` or `lib
 
 ## Contributing
 
-Conventions, boundaries and the definition of done are in [AGENTS.md](AGENTS.md). Significant technical decisions and the reasons for them are in [docs/DECISIONS.md](docs/DECISIONS.md). Before opening a change, make sure `npm run lint`, `npm run test` and `npm run build` all pass.
+Conventions, boundaries and the definition of done are in [AGENTS.md](AGENTS.md). Significant technical decisions and the reasons for them are in [docs/DECISIONS.md](docs/DECISIONS.md). Before opening a change, run `npm run format`, then make sure `npm run lint`, `npm run test` and `npm run build` all pass.
