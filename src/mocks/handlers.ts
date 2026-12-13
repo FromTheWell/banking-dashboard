@@ -32,10 +32,7 @@ export const handlers = [
       const { accountId } = params
 
       if (!db.accounts.some((a) => a.id === accountId)) {
-        return HttpResponse.json(
-          { error: 'Account not found' },
-          { status: 404 },
-        )
+        return HttpResponse.json({ code: 'account_not_found' }, { status: 404 })
       }
 
       const url = new URL(request.url)
