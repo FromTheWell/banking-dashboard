@@ -3,8 +3,10 @@ import { ApiError } from '../../api/client'
 import { useDebounce } from '../../hooks/useDebounce'
 import { useAccounts } from '../accounts/useAccounts'
 import { AccountHeader } from './AccountHeader'
+import { TransactionDetailPanel } from './TransactionDetailPanel'
 import { TransactionFiltersBar } from './TransactionFiltersBar'
 import { TransactionTable } from './TransactionTable'
+import { useOpenTransaction } from './useOpenTransaction'
 import { useTransactionFilters } from './useTransactionFilters'
 import { useTransactions } from './useTransactions'
 import styles from './TransactionsPage.module.scss'
@@ -17,6 +19,7 @@ export function TransactionsPage() {
   // The input updates the URL immediately; only the request is debounced.
   const debouncedQ = useDebounce(filters.q)
   const query = useTransactions(accountId, { ...filters, q: debouncedQ })
+  const detail = useOpenTransaction()
 
   // Reuses the cached accounts list: no extra request.
   const account = useAccounts().data?.find((a) => a.id === accountId)
@@ -75,6 +78,16 @@ export function TransactionsPage() {
           />
         )}
       </div>
+
+      {detail.openTransactionId && (
+        <TransactionDetailPanel
+          // A new id means a new panel: fresh state, opened again.
+          key={detail.openTransactionId}
+          accountId={accountId}
+          transactionId={detail.openTransactionId}
+          onClose={detail.close}
+        />
+      )}
     </main>
   )
 }

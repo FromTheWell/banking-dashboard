@@ -66,6 +66,24 @@ describe('TransactionSchema', () => {
       TransactionSchema.safeParse({ ...valid, description: '' }).success,
     ).toBe(false)
   })
+
+  it('accepts a transaction without a counterparty IBAN or reference', () => {
+    const cardPayment = {
+      ...valid,
+      counterpartyIban: undefined,
+      reference: undefined,
+    }
+    expect(TransactionSchema.safeParse(cardPayment).success).toBe(true)
+  })
+
+  it('rejects an empty reference or IBAN: absent means leave the field out', () => {
+    expect(
+      TransactionSchema.safeParse({ ...valid, reference: '' }).success,
+    ).toBe(false)
+    expect(
+      TransactionSchema.safeParse({ ...valid, counterpartyIban: '' }).success,
+    ).toBe(false)
+  })
 })
 
 describe('PaymentSchema', () => {

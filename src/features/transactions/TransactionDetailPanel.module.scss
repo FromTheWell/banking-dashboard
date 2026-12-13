@@ -1,0 +1,46 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+// Phones: the whole screen. From tablet width: a panel on the right, full height.
+.panel {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: $color-bg;
+  color: $color-text;
+
+  @media (min-width: $bp-md) {
+    width: $panel-width;
+    margin-left: auto; // push to the right edge
+    border-left: 1px solid $color-border;
+    box-shadow: $shadow-md;
+  }
+
+  &::backdrop {
+    background: $color-backdrop;
+  }
+}
+
+.content {
+  padding: $space-4;
+
+  @media (min-width: $bp-md) {
+    padding: $space-6;
+  }
+}
+
+// Top right, before the content in the DOM, so it gets focus first.
+.close {
+  @include button-secondary;
+  float: right;
+  margin: 0 0 $space-2 $space-2;
+}
+
+.heading {
+  margin: 0;
+  font-size: $font-lg;
+}

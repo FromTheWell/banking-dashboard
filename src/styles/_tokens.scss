@@ -18,6 +18,7 @@ $color-success: #137a3f;
 $color-danger: #b42318;
 $color-bg-hover: #f0f2f7; // table rows under the pointer
 $color-bg-subtle: $color-bg-page; // badges and group headings on white
+$color-backdrop: rgb(16 24 40 / 45%); // dims the page behind a dialog
 
 // Bank avatars: white text on each, all at least 5.4:1 (WCAG AA).
 // The order matters: bankColorIndex() in the accounts feature picks by position,
@@ -84,6 +85,7 @@ $privacy-blur: 0.35em; // scales with the amount's font size
 $content-max-width: 1100px;
 $header-height: 3.5rem;
 $narrow-content-width: 35rem; // single-column pages such as the payment flow
+$panel-width: 28rem; // side panel, e.g. the transaction detail
 
 // Breakpoints (mobile-first: use with min-width)
 $bp-md: 768px;

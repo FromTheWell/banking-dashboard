@@ -1,0 +1,34 @@
+@use '../../styles/tokens' as *;
+
+// Icon-only button: overrides the global primary button style.
+.button {
+  width: 2.5rem; // comfortable touch target, same height as other buttons
+  height: 2.5rem;
+  min-height: 0;
+  padding: $space-2;
+  flex-shrink: 0;
+  color: $color-text-muted;
+  background: transparent;
+  border: none;
+  border-radius: $radius-full;
+
+  &:hover:not(:disabled) {
+    color: $color-primary;
+    background: $color-bg-subtle;
+    border: none;
+  }
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.message {
+  font-size: $font-sm;
+  color: $color-success;
+}
+
+.failed {
+  color: $color-danger;
+}

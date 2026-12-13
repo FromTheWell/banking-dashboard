@@ -1,0 +1,44 @@
+@use '../../styles/tokens' as *;
+
+.description {
+  margin: 0;
+  font-size: $font-lg;
+}
+
+.amount {
+  margin: $space-1 0 $space-6;
+  font-size: $font-2xl;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.incoming {
+  color: $color-success;
+}
+
+// Label above value: reads well in a narrow panel.
+.details {
+  margin: 0;
+
+  dt {
+    font-size: $font-sm;
+    color: $color-text-muted;
+  }
+
+  dd {
+    margin: 0 0 $space-4;
+    overflow-wrap: anywhere; // long references wrap instead of overflowing
+  }
+}
+
+.iban {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-1 $space-2;
+  font-variant-numeric: tabular-nums;
+}
+
+.none {
+  color: $color-text-muted;
+}

@@ -61,6 +61,29 @@ export const handlers = [
     },
   ),
 
+  http.get(
+    '/api/accounts/:accountId/transactions/:transactionId',
+    async ({ params }) => {
+      await delay(LATENCY_MS)
+
+      const { accountId, transactionId } = params
+      if (!db.accounts.some((a) => a.id === accountId)) {
+        return HttpResponse.json({ code: 'account_not_found' }, { status: 404 })
+      }
+
+      const transaction = db.transactions.find(
+        (t) => t.id === transactionId && t.accountId === accountId,
+      )
+      if (!transaction) {
+        return HttpResponse.json(
+          { code: 'transaction_not_found' },
+          { status: 404 },
+        )
+      }
+      return HttpResponse.json(transaction)
+    },
+  ),
+
   http.post('/api/payments', async ({ request }) => {
     await delay(LATENCY_MS)
 
@@ -97,14 +120,15 @@ export const handlers = [
       id: `txn-${crypto.randomUUID()}`,
       accountId: account.id,
       date: new Date().toISOString(),
-      description: body.reference
-        ? `${body.payeeName} – ${body.reference}`
-        : body.payeeName,
+      description: body.payeeName,
       category: 'other',
       amount: {
         minorUnits: -body.amount.minorUnits,
         currency: body.amount.currency,
       },
+      counterpartyIban: body.payeeIban,
+      // The reference is optional: no empty string in the transaction.
+      ...(body.reference && { reference: body.reference }),
     })
 
     // The mock settles every payment instantly. A real bank answers 'pending'

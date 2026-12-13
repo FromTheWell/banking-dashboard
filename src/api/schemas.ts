@@ -43,6 +43,9 @@ export const TransactionSchema = z.object({
   description: z.string().min(1),
   category: CategorySchema,
   amount: MoneySchema, // negative minorUnits = outgoing
+  // Only for transfers: card payments have no IBAN or reference.
+  counterpartyIban: z.string().min(1).optional(), // the other party's account
+  reference: z.string().min(1).optional(), // the message sent with a transfer
 })
 
 export const TransactionsSchema = z.array(TransactionSchema)

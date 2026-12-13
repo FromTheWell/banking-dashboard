@@ -45,6 +45,8 @@ export const accounts: Account[] = [
 ]
 
 // Fictional merchants. Currency matches the owning account.
+// Transfers carry a placeholder counterparty IBAN and a reference; card
+// payments have neither, as with real bank data.
 export const transactions: Transaction[] = [
   {
     id: 'txn-001',
@@ -53,6 +55,8 @@ export const transactions: Transaction[] = [
     description: 'Monthly Salary',
     category: 'salary',
     amount: { minorUnits: 280000, currency: 'EUR' },
+    counterpartyIban: 'ES21 0000 0000 0000 0000 4821',
+    reference: 'Salary December 2026',
   },
   {
     id: 'txn-002',
@@ -77,6 +81,8 @@ export const transactions: Transaction[] = [
     description: 'Brightwave Electricity',
     category: 'bills',
     amount: { minorUnits: -8915, currency: 'EUR' },
+    counterpartyIban: 'ES33 0000 0000 0000 0000 7310',
+    reference: 'Invoice 2026-11 electricity',
   },
   {
     id: 'txn-005',
@@ -93,6 +99,8 @@ export const transactions: Transaction[] = [
     description: 'Transfer from Current Account',
     category: 'other',
     amount: { minorUnits: 50000, currency: 'EUR' },
+    counterpartyIban: 'ES91 0000 0000 0000 0000 1234',
+    reference: 'Monthly savings',
   },
   {
     id: 'txn-007',
@@ -125,6 +133,8 @@ export const transactions: Transaction[] = [
     description: 'Freelance Invoice Payment',
     category: 'salary',
     amount: { minorUnits: 75000, currency: 'USD' },
+    counterpartyIban: 'ES56 0000 0000 0000 0000 6402',
+    reference: 'Invoice 0042 web design',
   },
   {
     id: 'txn-011',
@@ -133,6 +143,8 @@ export const transactions: Transaction[] = [
     description: 'Harbour Water Co.',
     category: 'bills',
     amount: { minorUnits: -3820, currency: 'GBP' },
+    counterpartyIban: 'GB82 KEST 0000 0000 0012 34',
+    reference: 'Water bill Q4',
   },
   {
     id: 'txn-012',
@@ -159,6 +171,8 @@ export const transactions: Transaction[] = [
     description: 'Riverside Lettings Rent',
     category: 'bills',
     amount: { minorUnits: -85000, currency: 'EUR' },
+    counterpartyIban: 'ES47 0000 0000 0000 0000 2589',
+    reference: 'Rent December flat 3B',
   },
   {
     id: 'txn-015',
@@ -191,6 +205,8 @@ export const transactions: Transaction[] = [
     description: 'Stellar Mobile',
     category: 'bills',
     amount: { minorUnits: -2499, currency: 'EUR' },
+    counterpartyIban: 'ES68 0000 0000 0000 0000 9147',
+    reference: 'Mobile plan November',
   },
   {
     id: 'txn-019',

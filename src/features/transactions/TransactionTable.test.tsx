@@ -1,4 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Transaction } from '../../api/schemas'
 import { TransactionTable } from './TransactionTable'
@@ -22,9 +24,12 @@ const transactions: Transaction[] = [
   },
 ]
 
+// Each description is a link that opens the detail, so rows need a router.
+const renderTable = (ui: ReactElement) => render(ui, { wrapper: MemoryRouter })
+
 describe('TransactionTable', () => {
   it('renders one row per transaction under the column headers', () => {
-    render(<TransactionTable transactions={transactions} />)
+    renderTable(<TransactionTable transactions={transactions} />)
 
     const table = screen.getByRole('table', { name: 'Transactions' })
     expect(
@@ -39,14 +44,14 @@ describe('TransactionTable', () => {
   })
 
   it('marks incoming amounts with a plus sign and outgoing ones with a minus sign', () => {
-    render(<TransactionTable transactions={transactions} />)
+    renderTable(<TransactionTable transactions={transactions} />)
 
     expect(screen.getByRole('cell', { name: '+€2,800.00' })).toBeInTheDocument()
     expect(screen.getByRole('cell', { name: '-€64.32' })).toBeInTheDocument()
   })
 
   it('shows categories with their display labels', () => {
-    render(<TransactionTable transactions={transactions} />)
+    renderTable(<TransactionTable transactions={transactions} />)
 
     const [, ...bodyRows] = screen.getAllByRole('row')
     expect(
@@ -55,7 +60,7 @@ describe('TransactionTable', () => {
   })
 
   it('shows a readable date with a machine-readable datetime', () => {
-    render(<TransactionTable transactions={transactions} />)
+    renderTable(<TransactionTable transactions={transactions} />)
 
     const date = screen.getByText('01 Dec 2026')
     expect(date.tagName).toBe('TIME')
@@ -63,7 +68,7 @@ describe('TransactionTable', () => {
   })
 
   it('flags the table as busy while new results load', () => {
-    render(<TransactionTable transactions={transactions} isUpdating />)
+    renderTable(<TransactionTable transactions={transactions} isUpdating />)
     expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
   })
 
@@ -108,7 +113,7 @@ describe('TransactionTable', () => {
     })
 
     it('puts the rows of each day under a day heading', () => {
-      render(<TransactionTable transactions={recent} groupByDate />)
+      renderTable(<TransactionTable transactions={recent} groupByDate />)
 
       const headings = screen.getAllByRole('rowheader')
       expect(headings.map((h) => h.textContent)).toEqual([
@@ -130,7 +135,7 @@ describe('TransactionTable', () => {
     })
 
     it('drops the Date column, since the day heading says it', () => {
-      render(<TransactionTable transactions={recent} groupByDate />)
+      renderTable(<TransactionTable transactions={recent} groupByDate />)
 
       expect(
         screen.getAllByRole('columnheader').map((h) => h.textContent),

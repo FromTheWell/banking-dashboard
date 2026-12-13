@@ -186,7 +186,14 @@ describe('PaymentPage', () => {
 
     await user.click(screen.getByRole('link', { name: /back to account/i }))
 
-    expect(await screen.findByText('Acme Ltd – Rent')).toBeInTheDocument()
+    // The new transaction is on the account, with the payee IBAN and reference.
+    await user.click(await screen.findByRole('link', { name: 'Acme Ltd' }))
+    const detail = await screen.findByRole('dialog', { name: 'Acme Ltd' })
+    expect(within(detail).getByText('-€25.50')).toBeInTheDocument()
+    expect(
+      within(detail).getByText('DE89 3704 0044 0532 0130 00'),
+    ).toBeInTheDocument()
+    expect(within(detail).getByText('Rent')).toBeInTheDocument()
   })
 
   it('says the payment is pending, not sent, when the bank has not settled it yet', async () => {

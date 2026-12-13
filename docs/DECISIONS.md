@@ -10,6 +10,8 @@ Each entry: date, decision, why, and the trade-off when there is one.
 
 **Decision:** `src/features/<feature>/` holds a feature's components, hooks, styles and tests together. Code moves to `components/`, `hooks/` or `lib/` only once a second feature needs it.
 
+**Replaced in part by** "Reused components go in `components/`" below: for components, a second use anywhere is now enough. Hooks and helpers still follow this entry.
+
 **Why:** changing or deleting a feature touches one folder, and shared folders don't fill up with code only one feature uses.
 
 ## 2026-12-12 · Money as integers in minor units
@@ -206,3 +208,23 @@ Each entry: date, decision, why, and the trade-off when there is one.
 **Why:** one eye per card meant six buttons to reveal everything, and banking apps use one switch for the whole screen. As the page's only privacy control, it gets a text label instead of an icon-only button. The account name stays the card's stretched link: with no button inside the card any more, the reason is now that the link's name stays short ("Gold Card") instead of reading the whole card.
 
 **Trade-off:** there's no way to reveal just one account. The choice still resets when the user leaves the page, as before.
+
+## 2026-12-13 · Transaction detail as a side panel
+
+**Decision:** clicking a transaction's description opens a panel over the list with the description, the amount, the date and time (`DD/MM/YYYY - HH:MMh`, local time), the other party's IBAN in full with a copy button, and the reference ("No reference" when there is none). The panel is a native modal `<dialog>`. The open transaction is in the URL (`?transaction=<id>`), next to the filters. It's fetched from a new `GET /accounts/:accountId/transactions/:transactionId`, starting from the copy already in the cached list. Transactions gain two optional fields, `counterpartyIban` and `reference`. Payments now store the payee name as the description and the reference in its own field, instead of "Payee – Reference".
+
+**Why:**
+- **Panel, not a page:** the list stays in view, and closing returns to the same scroll position and filters.
+- **Native `<dialog>`:** the browser traps focus, closes on Escape, makes the list inert and returns focus to the link that opened it. That would otherwise be custom code to write and test.
+- **In the URL:** a detail can be shared and survives a reload. Opening adds a history entry, so the back button closes the panel. Closing goes back to that entry, or after a deep link removes the parameter, so it never leaves the app.
+- **Full counterparty IBAN:** it's the other party's account, needed to pay them again, and the copy button copies exactly what's shown. The user's own IBANs stay masked everywhere.
+- **Cached copy first:** opening from the list shows the transaction at once instead of a loading state. A deep link fetches it.
+- **Description is a link,** not the whole row: it changes the URL, so it's a real link that works with the keyboard and screen readers.
+
+**Trade-off:** card payments have no IBAN or reference, so their detail shows less. There's no way to open the panel for a transaction outside the account in the URL; the panel says it wasn't found.
+
+## 2026-12-13 · Tests run the app in StrictMode
+
+**Decision:** `renderApp` wraps the app in `<StrictMode>`, as `main.tsx` does. The jsdom stand-in for `<dialog>` fires its `close` event after `close()` returns, as browsers do, instead of during it.
+
+**Why:** the detail panel closed itself straight after opening in the dev server, and every test passed. StrictMode runs effects, their cleanup, then the effects again. The cleanup's `dialog.close()` queued a `close` event that arrived once the panel was open again, and was taken for the user closing it. With both changes the tests failed the same way, before the fix: only a `close` event on a dialog that is still closed counts.

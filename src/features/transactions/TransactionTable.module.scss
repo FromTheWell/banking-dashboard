@@ -30,6 +30,16 @@
   }
 }
 
+// Plain text colour, so the table doesn't turn blue; underlined on hover.
+.detailLink {
+  color: inherit;
+  font-weight: inherit;
+
+  &:hover {
+    color: $color-primary;
+  }
+}
+
 // Helps the eye follow a row across to its amount.
 .row:hover td {
   background: $color-bg-hover;

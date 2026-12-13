@@ -1,5 +1,5 @@
 import { apiGet } from './client'
-import { TransactionsSchema, type Category } from './schemas'
+import { TransactionSchema, TransactionsSchema, type Category } from './schemas'
 
 export const SORT_OPTIONS = [
   'date_desc',
@@ -28,6 +28,18 @@ export function getTransactions(
   return apiGet(
     `/accounts/${encodeURIComponent(accountId)}/transactions?${params}`,
     TransactionsSchema,
+    signal,
+  )
+}
+
+export function getTransaction(
+  accountId: string,
+  transactionId: string,
+  signal?: AbortSignal,
+) {
+  return apiGet(
+    `/accounts/${encodeURIComponent(accountId)}/transactions/${encodeURIComponent(transactionId)}`,
+    TransactionSchema,
     signal,
   )
 }

@@ -4,11 +4,11 @@
 
 A React + TypeScript single-page app for viewing bank accounts and starting payments.
 
-Users can see their accounts and balances, search and filter transactions, and make a "pay by bank" payment with a review and consent step. Transaction detail is next. All data comes from a mocked REST API, so the app runs without any real bank connection.
+Users can see their accounts and balances, search and filter transactions, open a transaction's detail, and make a "pay by bank" payment with a review and consent step. All data comes from a mocked REST API, so the app runs without any real bank connection.
 
 The goal is **clear, maintainable code over feature count**: a new team member should be able to understand any file quickly.
 
-> **Status:** in progress. Accounts, transactions and pay by bank are built and tested. Transaction detail is next.
+> **Status:** accounts, transactions with their detail, and pay by bank are built and tested.
 
 ## Features
 
@@ -16,7 +16,7 @@ The goal is **clear, maintainable code over feature count**: a new team member s
 | --- | --- |
 | **Accounts:** list of accounts with current balances (IBANs masked), and the total balance per currency | Done |
 | **Transactions:** an account header with the bank, masked IBAN and balance; search, filter and sort, with state kept in the URL so views survive reloads and can be shared | Done |
-| **Transaction detail:** full information for a single transaction | Planned |
+| **Transaction detail:** a side panel over the list with the description, amount, date and time, the other party's IBAN (with a copy button) and the reference. Its URL can be shared (`?transaction=…`); Escape or the back button closes it | Done |
 | **Pay by bank:** payment form, then a consent step that shows the amount, recipient and account before the user confirms. Started from an account page (`/payments/new?from=…`), with a link back to that account; a retried confirmation can't pay twice; a payment the bank hasn't settled yet shows as pending | Done |
 
 Across every view:
@@ -90,9 +90,9 @@ src/
   api/              # fetch client, endpoint functions, Zod schemas, query client
   features/
     accounts/       # components, hooks and tests for accounts
-    transactions/   # list, filters (detail planned)
+    transactions/   # list, filters, detail panel
     payments/       # payment form, review and consent, result
-  components/       # shared presentational UI (empty until a second feature needs it)
+  components/       # reused presentational UI (CopyButton, MaskedMoney)
   hooks/            # shared hooks (useDebounce)
   lib/              # pure helpers (money formatting and parsing, IBAN masking)
   styles/           # Sass tokens, mixins and global styles
@@ -103,7 +103,7 @@ src/
   testUtils.tsx     # renderApp(route): the real app with fresh providers, for tests
 ```
 
-Code is organised by feature. Something moves to `components/`, `hooks/` or `lib/` only once a second feature needs it. Tests sit next to the file they test.
+Code is organised by feature. A component used in more than one place moves to `components/`, even within one feature; hooks and helpers move to `hooks/` or `lib/` once a second feature needs them. Tests sit next to the file they test.
 
 ## Key design decisions
 
