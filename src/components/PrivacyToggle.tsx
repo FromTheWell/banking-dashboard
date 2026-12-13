@@ -2,10 +2,18 @@ import styles from './PrivacyToggle.module.scss'
 
 type Props = { shown: boolean; onToggle: () => void }
 
-/** Shows or hides every balance on the page. Its text says what a press will do. */
+/**
+ * Eye button that shows or hides every balance in the app. Icon-only, so its
+ * accessible name says what a press will do: "Show balances" / "Hide balances".
+ */
 export function PrivacyToggle({ shown, onToggle }: Props) {
   return (
-    <button type="button" className={styles.toggle} onClick={onToggle}>
+    <button
+      type="button"
+      className={styles.toggle}
+      onClick={onToggle}
+      aria-label={shown ? 'Hide balances' : 'Show balances'}
+    >
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
@@ -20,7 +28,6 @@ export function PrivacyToggle({ shown, onToggle }: Props) {
         {/* Crossed-out eye while shown: pressing it hides the balances. */}
         {shown && <path d="M3 3l18 18" />}
       </svg>
-      {shown ? 'Hide balances' : 'Show balances'}
     </button>
   )
 }

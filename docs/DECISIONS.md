@@ -205,6 +205,8 @@ Each entry: date, decision, why, and the trade-off when there is one.
 
 ## 2026-12-13 · One button for all balances
 
+**Replaced by** "Balance visibility shared across pages" below: the switch is now an eye in a card corner, on the accounts and account pages, and the choice holds between pages.
+
 **Decision:** a single "Show balances" / "Hide balances" button next to the "Your accounts" title shows or hides every balance on the page: the account cards and the totals. `AccountsPage` holds the state and passes it down. Balances still start hidden, and a hidden amount is still not in the page. The button has visible text and the eye icon. It only appears when there are accounts.
 
 **Why:** one eye per card meant six buttons to reveal everything, and banking apps use one switch for the whole screen. As the page's only privacy control, it gets a text label instead of an icon-only button. The account name stays the card's stretched link: with no button inside the card any more, the reason is now that the link's name stays short ("Gold Card") instead of reading the whole card.
@@ -252,3 +254,11 @@ Each entry: date, decision, why, and the trade-off when there is one.
 **Decision:** a component used in more than one place moves to `src/components/`, with its styles and tests, as soon as the second use appears, even when both uses are in the same feature. It stays presentational: data comes in through props. Hooks and helpers still move to `hooks/` or `lib/` only when a second feature needs them. `MaskedMoney` (account cards and totals) and `CopyButton` (transaction detail and account header) moved there.
 
 **Why:** a component used twice is already shared UI. Keeping reusable pieces in one folder makes them easy to find before someone writes a second copy. Being presentational keeps them reusable: they don't fetch data or know which feature uses them.
+
+## 2026-12-13 · Balance visibility shared across pages
+
+**Decision:** one switch shows or hides every balance in the app: the account cards, the totals, and the balance on an account's own page. It's an icon-only eye in the top-right corner of the "Total balance" card and of the account header card, named "Show balances" / "Hide balances" for screen readers. `App` holds the state above the routes and passes it down through a context (`useBalanceVisibility` in `hooks/`). Balances start hidden, and a reload hides them again. `PrivacyToggle` moved to `components/` now that two features use it.
+
+**Why:** with the state in the accounts page, coming back from an account reset it to hidden, even after the user chose to show balances. And the account page showed the balance in plain view, so hiding it on the list protected little. A context in `App` outlives page changes without putting the choice in the URL (it isn't a view to share) or in storage (a reload going back to hidden is the safer default). Transaction amounts and the balances in the payment form stay visible: the user opened them to act on them.
+
+**Trade-off:** the choice isn't remembered across reloads or tabs.

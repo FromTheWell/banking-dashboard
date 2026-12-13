@@ -1,0 +1,28 @@
+@use '../styles/tokens' as *;
+
+// Icon-only button: overrides the global primary button style.
+.toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem; // comfortable touch target, same height as other buttons
+  height: 2.5rem;
+  min-height: 0;
+  padding: $space-2;
+  color: $color-text-muted;
+  background: transparent;
+  border: none;
+  border-radius: $radius-full;
+
+  &:hover:not(:disabled) {
+    color: $color-primary;
+    background: $color-bg-subtle;
+    border: none;
+  }
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}

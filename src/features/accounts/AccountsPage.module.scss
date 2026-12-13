@@ -1,20 +1,5 @@
 @use '../../styles/_tokens' as *;
 
-// Title on the left, "Show balances" on the right; the button wraps below on
-// narrow screens.
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-2 $space-4;
-  margin-bottom: $space-4;
-
-  h1 {
-    margin: 0;
-  }
-}
-
 .grid {
   display: grid;
   gap: $space-4;

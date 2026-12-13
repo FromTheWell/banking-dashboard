@@ -1,12 +1,22 @@
+import { useState } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 import { AccountsPage } from './features/accounts/AccountsPage'
 import { TransactionsPage } from './features/transactions/TransactionsPage'
 import { PaymentPage } from './features/payments/PaymentPage'
+import { BalanceVisibilityContext } from './hooks/useBalanceVisibility'
 import styles from './App.module.scss'
 
 function App() {
+  // Show or hide balances on every page. Held here, above the routes, so the
+  // choice survives moving between pages; a reload hides balances again.
+  const [balancesShown, setBalancesShown] = useState(false)
+  const balanceVisibility = {
+    shown: balancesShown,
+    toggle: () => setBalancesShown((shown) => !shown),
+  }
+
   return (
-    <>
+    <BalanceVisibilityContext value={balanceVisibility}>
       <header className={styles.header}>
         <div className={styles.inner}>
           <Link to="/" className={styles.brand}>
@@ -30,7 +40,7 @@ function App() {
           }
         />
       </Routes>
-    </>
+    </BalanceVisibilityContext>
   )
 }
 

@@ -1,28 +1,19 @@
-import { useState } from 'react'
 import { AccountCard } from './AccountCard'
 import { BalanceTotals } from './BalanceTotals'
-import { PrivacyToggle } from './PrivacyToggle'
+import { useBalanceVisibility } from '../../hooks/useBalanceVisibility'
 import { useAccounts } from './useAccounts'
 import styles from './AccountsPage.module.scss'
 
 export function AccountsPage() {
   const query = useAccounts()
-  // One switch for every balance on the page, hidden by default for privacy
+  // One switch for every balance in the app, hidden by default for privacy
   // on a shared or visible screen.
-  const [balancesShown, setBalancesShown] = useState(false)
+  const balances = useBalanceVisibility()
   const hasAccounts = query.isSuccess && query.data.length > 0
 
   return (
     <main>
-      <div className={styles.header}>
-        <h1>Your accounts</h1>
-        {hasAccounts && (
-          <PrivacyToggle
-            shown={balancesShown}
-            onToggle={() => setBalancesShown((shown) => !shown)}
-          />
-        )}
-      </div>
+      <h1>Your accounts</h1>
 
       {query.isPending && <p role="status">Loading accounts…</p>}
 
@@ -41,11 +32,15 @@ export function AccountsPage() {
 
       {hasAccounts && (
         <>
-          <BalanceTotals accounts={query.data} shown={balancesShown} />
+          <BalanceTotals
+            accounts={query.data}
+            shown={balances.shown}
+            onToggle={balances.toggle}
+          />
           <ul className={styles.grid}>
             {query.data.map((account) => (
               <li key={account.id}>
-                <AccountCard account={account} balanceShown={balancesShown} />
+                <AccountCard account={account} balanceShown={balances.shown} />
               </li>
             ))}
           </ul>

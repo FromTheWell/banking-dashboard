@@ -1,16 +1,27 @@
 @use '../../styles/tokens' as *;
 @use '../../styles/mixins' as *;
 
-// Account details on the left, "Make a payment" on the right.
-// On narrow screens the button drops below the details.
 .header {
   @include card;
+  margin: $space-2 0 $space-6;
+}
+
+// Bank name, with the eye button in the card's top-right corner.
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+}
+
+// Account details on the left, "Make a payment" on the right.
+// On narrow screens the button drops below the details.
+.body {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: $space-4;
-  margin: $space-2 0 $space-6;
 }
 
 .details {

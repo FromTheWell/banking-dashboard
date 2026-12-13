@@ -1,18 +1,23 @@
 import type { Account } from '../../api/schemas'
 import { MaskedMoney } from '../../components/MaskedMoney'
+import { PrivacyToggle } from '../../components/PrivacyToggle'
 import { totalsByCurrency } from './totalsByCurrency'
 import styles from './BalanceTotals.module.scss'
 
 // Hidden together with the account balances: with one account in a
-// currency, its total would give that balance away.
-type Props = { accounts: Account[]; shown: boolean }
+// currency, its total would give that balance away. The eye in this card's
+// corner is the switch for every balance in the app.
+type Props = { accounts: Account[]; shown: boolean; onToggle: () => void }
 
-export function BalanceTotals({ accounts, shown }: Props) {
+export function BalanceTotals({ accounts, shown, onToggle }: Props) {
   return (
     <section aria-labelledby="totals-heading" className={styles.totals}>
-      <h2 id="totals-heading" className={styles.heading}>
-        Total balance
-      </h2>
+      <div className={styles.header}>
+        <h2 id="totals-heading" className={styles.heading}>
+          Total balance
+        </h2>
+        <PrivacyToggle shown={shown} onToggle={onToggle} />
+      </div>
       <dl className={styles.list}>
         {totalsByCurrency(accounts).map((total) => (
           <div key={total.currency} className={styles.item}>

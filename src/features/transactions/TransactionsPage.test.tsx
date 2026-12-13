@@ -71,13 +71,18 @@ describe('TransactionsPage', () => {
   })
 
   it('shows the account bank, type, masked IBAN and balance above the transactions', async () => {
-    renderApp('/accounts/acc-001')
+    const { user } = renderApp('/accounts/acc-001')
 
     await screen.findByRole('heading', { level: 1, name: 'Current Account' })
     expect(screen.getByText('Aurelian Bank')).toBeInTheDocument()
     expect(screen.getByText('Current · •••• 1234')).toBeInTheDocument()
-    expect(screen.getByText('€3,245.67')).toBeInTheDocument()
     expect(screen.queryByText(/ES91/)).not.toBeInTheDocument()
+
+    // Hidden by default, as on the accounts page.
+    expect(screen.queryByText('€3,245.67')).not.toBeInTheDocument()
+    expect(screen.getByText('Hidden')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Show balances' }))
+    expect(screen.getByText('€3,245.67')).toBeInTheDocument()
   })
 
   it('copies the full IBAN while showing it masked', async () => {
