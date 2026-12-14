@@ -38,11 +38,15 @@ Each entry: date, decision, why, and the trade-off when there is one.
 
 ## 2026-12-12 · Filters, search and sort in the URL
 
+**Replaced in part by** "Search text out of the URL" (2026-12-14): the search text is no longer in the URL.
+
 **Decision:** filter state is read from and written to URL search params, with `replace: true`. Invalid values (e.g. `?category=travel`) fall back to defaults via the Zod schemas.
 
 **Why:** views survive a reload, can be bookmarked and shared, and the back button works. `replace` avoids one history entry per keystroke.
 
 ## 2026-12-12 · Debounce the request, not the input
+
+**Updated by** "Search text out of the URL" (2026-12-14): the search box now updates local state, not the URL. The debounce is unchanged.
 
 **Decision:** the search box updates the URL on every keystroke; only the request waits 300 ms. Previous results stay on screen (`keepPreviousData`), marked `aria-busy`, while new ones load.
 
@@ -276,3 +280,11 @@ Each entry: date, decision, why, and the trade-off when there is one.
 - **Pending payments don't move money:** the balance and transactions stay as they are, as the "Pending payments" decision requires.
 
 **Trade-off:** the scenarios live in `src/mocks/`, which only runs in dev and in the demo. Production builds leave them out, which I checked: the bundle has no scenario code. To try a state locally, add the same parameter to the dev server URL.
+
+## 2026-12-14 · Search text out of the URL
+
+**Decision:** the transactions search text lives in local state (`useState` in `useTransactionFilters`), not in `?q=`. Category and sort stay in the URL. A `?q=` in an old link is ignored. The request to the API still sends `q` as a query parameter.
+
+**Why:** in a banking app people search for names, IBANs or payment references. A URL ends up in browser history and autocomplete, in server, proxy and analytics logs, in the `Referer` header and in shared links. Category and sort are a fixed list with nothing personal in them, so they keep the benefits of the URL.
+
+**Trade-off:** a search doesn't survive a reload, leaving the page or a shared link. Opening and closing a transaction keeps it, because the page stays mounted. The API request still carries `q` in its query string. With a real backend, that's the next thing to look at: send the search in a `POST` body, or make sure the backend doesn't log query strings.

@@ -215,17 +215,20 @@ describe('TransactionsPage', () => {
       ])
     })
 
-    it('reads the filters from the URL, so a shared link shows the same view', async () => {
-      renderApp('/accounts/acc-001?q=market&category=groceries&sort=amount_asc')
-
-      expect(screen.getByRole('searchbox', { name: /search/i })).toHaveValue(
-        'market',
+    it('reads category and sort from the URL, so a shared link shows the same view', async () => {
+      const { user } = renderApp(
+        '/accounts/acc-001?category=groceries&sort=amount_asc',
       )
+
       expect(screen.getByRole('combobox', { name: /category/i })).toHaveValue(
         'groceries',
       )
       expect(screen.getByRole('combobox', { name: /sort by/i })).toHaveValue(
         'amount_asc',
+      )
+      await user.type(
+        screen.getByRole('searchbox', { name: /search/i }),
+        'market',
       )
       // "Market Street Parking" matches the search but isn't groceries.
       await waitFor(() =>
@@ -236,6 +239,61 @@ describe('TransactionsPage', () => {
           'Fresh Fields Market',
         ]),
       )
+    })
+
+    it('ignores a search in the URL', async () => {
+      renderApp('/accounts/acc-001?q=metro')
+
+      expect(screen.getByRole('searchbox', { name: /search/i })).toHaveValue('')
+      await screen.findByRole('table')
+      expect(rowDescriptions()).toHaveLength(ACC_001_COUNT)
+    })
+
+    it('keeps the search text out of the URL', async () => {
+      const { user } = renderApp('/accounts/acc-001')
+      await screen.findByText('Monthly Salary')
+
+      await user.selectOptions(
+        screen.getByRole('combobox', { name: /category/i }),
+        'Transport',
+      )
+      await user.type(
+        screen.getByRole('searchbox', { name: /search/i }),
+        'top-up',
+      )
+      await waitFor(() =>
+        expect(rowDescriptions()).toEqual(['City Metro Top-up']),
+      )
+
+      // Row links are built from the current URL: they carry the category,
+      // so it is there, but not the search.
+      const href = screen
+        .getByRole('link', { name: 'City Metro Top-up' })
+        .getAttribute('href')
+      expect(href).toContain('category=transport')
+      expect(href).not.toMatch(/top-up|[?&]q=/i)
+    })
+
+    it('keeps the search while a transaction is opened and closed', async () => {
+      const { user } = renderApp('/accounts/acc-001')
+      await screen.findByText('Monthly Salary')
+      const search = screen.getByRole('searchbox', { name: /search/i })
+
+      await user.type(search, 'metro')
+      await waitFor(() => expect(transactionRows()).toHaveLength(2))
+      await user.click(screen.getByRole('link', { name: 'City Metro Pass' }))
+      const detail = await screen.findByRole('dialog')
+      await user.click(within(detail).getByRole('button', { name: 'Close' }))
+
+      // The dialog's close event arrives just after the click, as in browsers.
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+      )
+      expect(search).toHaveValue('metro')
+      expect(rowDescriptions()).toEqual([
+        'City Metro Pass',
+        'City Metro Top-up',
+      ])
     })
 
     it('falls back to defaults for invalid URL values', async () => {
@@ -252,7 +310,12 @@ describe('TransactionsPage', () => {
     })
 
     it('offers to clear the filters when nothing matches', async () => {
-      const { user } = renderApp('/accounts/acc-001?q=nothing-matches-this')
+      const { user } = renderApp('/accounts/acc-001')
+      await screen.findByText('Monthly Salary')
+      await user.type(
+        screen.getByRole('searchbox', { name: /search/i }),
+        'nothing-matches-this',
+      )
 
       expect(
         await screen.findByText(/no transactions match your filters/i),

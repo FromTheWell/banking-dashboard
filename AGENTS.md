@@ -76,7 +76,8 @@ src/
 - Keep data fetching in feature hooks (`useAccounts`, `useTransactions`), not inside presentational components.
 - **State placement:**
   - Server data → TanStack Query.
-  - Filters, search and sorting → URL search params, so they survive reloads and can be shared.
+  - Filters and sorting → URL search params, so they survive reloads and can be shared.
+  - Free-text search → `useState`, never the URL: it can hold names or IBANs, and URLs end up in history, logs and shared links.
   - Purely local UI state (open/closed, input drafts) → `useState`.
   - Derived values → calculate during render. Do not copy props or query data into state.
 - Use `useMemo`, `useCallback` and `React.memo` only for a measured problem, with a short comment explaining why.

@@ -16,7 +16,7 @@ export function TransactionsPage() {
   const { filters, setFilter, clearFilters, hasActiveFilters } =
     useTransactionFilters()
 
-  // The input updates the URL immediately; only the request is debounced.
+  // The input updates immediately; only the request is debounced.
   const debouncedQ = useDebounce(filters.q)
   const query = useTransactions(accountId, { ...filters, q: debouncedQ })
   const detail = useOpenTransaction()

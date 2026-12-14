@@ -136,7 +136,7 @@ Code is organised by feature. A component used in more than one place moves to `
 
 - **Money as integers.** Amounts are stored in minor units (pence, cents) with a currency code and formatted only for display with `Intl.NumberFormat`. Typed amounts such as `12,50` are converted to minor units by splitting the string, not with `parseFloat`. No float arithmetic on money.
 - **Validated API boundary.** Every response is parsed with Zod; TypeScript types are inferred from the schemas so they cannot drift apart. The payment form is validated with Zod too, which also normalises the IBAN and converts the amount.
-- **State in the right place.** Server data in TanStack Query, filters in URL search params, local UI state in `useState`, derived values computed during render.
+- **State in the right place.** Server data in TanStack Query, filters and sorting in URL search params (free-text search kept out of the URL), local UI state in `useState`, derived values computed during render.
 - **Debounced search.** The search box updates the URL on every keystroke, but the request waits 300 ms after the last keystroke. Previous results stay visible (marked `aria-busy`) while new ones load.
 - **Smart retries and caching.** Network failures and server errors (5xx) are retried up to 3 times. Client errors (4xx) are not, so an unknown account shows "Account not found" straight away. Data is reused for 30 seconds when moving between pages; after a payment, the balance and transactions are refetched.
 - **Sensitive data shown sparingly.** IBANs show only their last 4 characters.
