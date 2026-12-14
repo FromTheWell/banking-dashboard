@@ -15,7 +15,7 @@ The goal is **clear, maintainable code over feature count**: a new team member s
 | Feature | Status |
 | --- | --- |
 | **Accounts:** list of accounts with current balances (IBANs masked), and the total balance per currency | Done |
-| **Transactions:** an account header with the bank, masked IBAN (with a button that copies the full IBAN) and balance; search, filter and sort, with state kept in the URL so views survive reloads and can be shared | Done |
+| **Transactions:** an account header with the bank, masked IBAN (with a button that copies the full IBAN) and balance; search, filter and sort, with the filter and sort kept in the URL so views survive reloads and can be shared (the search text stays out of it) | Done |
 | **Transaction detail:** a side panel over the list with the description, amount, date and time, the other party's IBAN (with a copy button) and the reference. Its URL can be shared (`?transaction=…`); Escape or the back button closes it | Done |
 | **Pay by bank:** payment form, then a consent step that shows the amount, recipient and account before the user confirms. Started from an account page (`/payments/new?from=…`), with a link back to that account; a retried confirmation can't pay twice; a payment the bank hasn't settled yet shows as pending | Done |
 
@@ -137,7 +137,7 @@ Code is organised by feature. A component used in more than one place moves to `
 - **Money as integers.** Amounts are stored in minor units (pence, cents) with a currency code and formatted only for display with `Intl.NumberFormat`. Typed amounts such as `12,50` are converted to minor units by splitting the string, not with `parseFloat`. No float arithmetic on money.
 - **Validated API boundary.** Every response is parsed with Zod; TypeScript types are inferred from the schemas so they cannot drift apart. The payment form is validated with Zod too, which also normalises the IBAN and converts the amount.
 - **State in the right place.** Server data in TanStack Query, filters and sorting in URL search params (free-text search kept out of the URL), local UI state in `useState`, derived values computed during render.
-- **Debounced search.** The search box updates the URL on every keystroke, but the request waits 300 ms after the last keystroke. Previous results stay visible (marked `aria-busy`) while new ones load.
+- **Debounced search.** The search text updates on every keystroke (kept in local state, out of the URL), but the request waits 300 ms after the last keystroke. Previous results stay visible (marked `aria-busy`) while new ones load.
 - **Smart retries and caching.** Network failures and server errors (5xx) are retried up to 3 times. Client errors (4xx) are not, so an unknown account shows "Account not found" straight away. Data is reused for 30 seconds when moving between pages; after a payment, the balance and transactions are refetched.
 - **Sensitive data shown sparingly.** IBANs show only their last 4 characters.
 - **Safe payments.** Each payment gets an idempotency key when the user reaches the review step, sent as an `Idempotency-Key` header. Retrying a failed confirmation reuses the key, so the server returns the original payment instead of charging twice; editing the details creates a new key. Buttons are disabled while the request is in flight.
