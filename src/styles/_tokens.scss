@@ -79,6 +79,8 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 6%);
 $shadow-md: 0 8px 20px rgb(16 24 40 / 10%);
 $hover-lift: -2px; // how far a card rises under the pointer
 $transition-fast: 150ms ease-out;
+$motion-enter: 250ms cubic-bezier(0.2, 0.8, 0.2, 1); // panels sliding in: fast start, soft stop
+$motion-exit: 200ms cubic-bezier(0.4, 0, 1, 1); // panels leaving: soft start, quick end
 $privacy-blur: 0.35em; // scales with the amount's font size
 
 // Layout
@@ -86,6 +88,8 @@ $content-max-width: 1100px;
 $header-height: 3.5rem;
 $narrow-content-width: 35rem; // single-column pages such as the payment flow
 $panel-width: 28rem; // side panel, e.g. the transaction detail
+$sheet-height: 50dvh; // bottom sheet on phones, e.g. the transaction detail
+$zigzag-size: 0.5rem; // depth of a torn receipt edge; teeth are twice as wide
 
 // Breakpoints (mobile-first: use with min-width)
 $bp-md: 768px;

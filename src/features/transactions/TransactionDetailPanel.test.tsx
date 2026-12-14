@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { server } from '../../mocks/server'
@@ -94,6 +94,21 @@ describe('Transaction detail', () => {
     )
     expect(screen.getByRole('combobox', { name: /category/i })).toHaveValue(
       'salary',
+    )
+    expect(
+      screen.getByRole('link', { name: 'Monthly Salary' }),
+    ).toBeInTheDocument()
+  })
+
+  it('closes on Escape', async () => {
+    const { user } = renderApp('/accounts/acc-001')
+    const detail = await openFromList(user, 'Monthly Salary')
+
+    // Browsers fire "cancel" on Escape; jsdom doesn't, so fire it here.
+    fireEvent(detail, new Event('cancel', { cancelable: true }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
     )
     expect(
       screen.getByRole('link', { name: 'Monthly Salary' }),

@@ -288,3 +288,19 @@ Each entry: date, decision, why, and the trade-off when there is one.
 **Why:** in a banking app people search for names, IBANs or payment references. A URL ends up in browser history and autocomplete, in server, proxy and analytics logs, in the `Referer` header and in shared links. Category and sort are a fixed list with nothing personal in them, so they keep the benefits of the URL.
 
 **Trade-off:** a search doesn't survive a reload, leaving the page or a shared link. Opening and closing a transaction keeps it, because the page stays mounted. The API request still carries `q` in its query string. With a real backend, that's the next thing to look at: send the search in a `POST` body, or make sure the backend doesn't log query strings.
+
+## 2026-12-14 · Transaction detail as a torn receipt, sliding in and out
+
+**Decision:** the transaction detail panel looks like a receipt torn off the list. From tablet width it is still a full-height panel on the right, with its left edge cut in a zigzag. On phones it is a sheet on the bottom half of the screen (`$sheet-height`), with the zigzag along its top, and it scrolls inside when the content is longer. The tear is a CSS `mask` on the `<dialog>`: a row of conic-gradient wedges along the torn side, plus a solid block for the rest. Its depth is `$zigzag-size`. The dimmed list shows through the gaps.
+
+The panel animates in and out with CSS keyframes, sliding from the side it's attached to: the right edge from tablet width, the bottom edge on phones. The backdrop fades with it. Entering takes 250 ms (`$motion-enter`), leaving 200 ms (`$motion-exit`). Both only run under `prefers-reduced-motion: no-preference`.
+
+To animate out, the Close button, a backdrop click and Escape (the dialog's `cancel` event, with its default prevented) don't close the dialog straight away. They add a `closing` class, and the panel calls `dialog.close()` once `getAnimations()` says the exit animation has finished. Everything after that is as before: the `close` event, going back in history, focus returning to the row.
+
+**Why:**
+- **A receipt:** a transaction's detail is its receipt, and the torn edge says so without a word. It also marks where the panel meets the list, so the old border and shadow went (a mask would cut them off anyway).
+- **Half a screen on phones:** the list stays in view above the sheet, as it does beside the panel on wider screens, and tapping it closes the detail. A full-screen panel hid where the user came from.
+- **A mask, not an image or extra elements:** the teeth come from tokens, scale with them, and need no markup. The gaps really are see-through, whatever is behind.
+- **Motion:** the slide shows where the panel comes from and where it goes. Waiting on `getAnimations()` instead of a fixed timer keeps CSS the only place that knows the timing. With reduced motion, or in jsdom, there is no animation to wait for, so the panel closes at once and nothing can leave it stuck open.
+
+**Trade-off:** on short phone screens the sheet scrolls, where a full screen would show everything at once. The panel has no shadow, so the edge relies on the dimmed backdrop for contrast. Closing with the browser's back button isn't animated: the URL changes first and React removes the panel at once. Animating that too would mean keeping a closed panel on the page from `TransactionsPage`, which isn't worth the extra state.
